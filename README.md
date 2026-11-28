@@ -185,6 +185,9 @@ per i computer meno potenti.
 
 ## Comandi
 
+- **Interfaccia**: A− / A+ rimpiccioliscono o ingrandiscono pannelli e testi; «–» e «+» riducono o riaprono «Bisogni del borgo» e «Apprendimento collettivo»;
+  **Nascondi pannelli** (o tasto **H**) lascia solo il borgo. Le scelte restano memorizzate.
+
 - Trascina o W/A/S/D: muovi la vista · Rotella o Q/E: zoom
 - Clic su un paesano: pensieri, memoria e lezioni apprese · Clic su un edificio: nota storica ed effetto
 - **Regia automatica**: la camera vola sulla vicinia, sui cantieri e sulle inaugurazioni
