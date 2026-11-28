@@ -1683,6 +1683,8 @@
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const art = (id, short = false) => { const a = ARTICOLI[id]; const n = lc(short ? BUILDINGS[id].short : BUILDINGS[id].name); return a.endsWith('’') ? a + n : a + ' ' + n; };
   const alArt = (id) => { const a = ARTICOLI[id]; const n = lc(BUILDINGS[id].short); return a === 'il' ? 'al ' + n : a === 'la' ? 'alla ' + n : a === 'le' ? 'alle ' + n : 'all’' + n; };
+  const carri = (n) => `${n} ${n === 1 ? 'carro' : 'carri'}`;
+  const ed = (nome) => (/^[Ee]/.test(nome) ? 'ed' : 'e');   // «Gasparo ed Elena»
   const plur = (id) => ARTICOLI[id] === 'le' || ARTICOLI[id] === 'gli';
   const WAIT = 'attendere';
   const optTitle = (o) => o.id === WAIT ? 'Rimandare e tirare avanti' : BUILDINGS[o.id].name;
@@ -2215,7 +2217,7 @@
       if (a && b) {
         addRel(a, b, -0.4); addRel(b, a, -0.3);
         const why = pick(['il confine dell’orto', 'una gallina finita nell’orto del vicino', 'un debito non restituito', 'il turno al pozzo', 'una parola di troppo all’osteria', 'il letame davanti alla porta']);
-        logEvent('rancore', `${a.name} e ${b.name} hanno litigato per ${why}: da allora non si parlano.`);
+        logEvent('rancore', `${a.name} ${ed(b.name)} ${b.name} hanno litigato per ${why}: da allora non si parlano.`);
       }
     }
     // le invenzioni con un’opera: le costruisce chi le ha inventate, se non c’è già un cantiere
@@ -2809,7 +2811,17 @@
   function logBrain(text, type) {
     const t = String(text).replace(/<[^>]+>/g, '');
     if (/ha istruito/.test(t)) logEvent('insegnamento', t);
-    else if (/ha sbagliato/.test(t)) logEvent('errore', t);
+    else if (/ha sbagliato/.test(t)) {
+      const m = t.match(/^(.+?) ha sbagliato \((.+)\) e ha imparato: (.+)$/);
+      const last = world.events[world.events.length - 1];
+      if (m && last && last.c === 'errore' && last.grp && last.grp.why === m[2] && Math.abs(last.s - simClock) <= 3) {
+        last.grp.names.push(m[1]);
+        last.t = `${last.grp.names.join(', ')} hanno sbagliato (${m[2]}) e hanno imparato: ${m[3]}`;
+      } else {
+        logEvent('errore', t);
+        if (m) world.events[world.events.length - 1].grp = { why: m[2], names: [m[1]] };
+      }
+    }
     else if (/dimenticato/.test(t)) logEvent('oblio', t);
     else if (/non ha voluto ascoltare/.test(t)) logEvent('pregiudizio', t);
     else if (/ha capito:/.test(t)) logEvent('scoperta', t);
@@ -3646,7 +3658,7 @@
     if (world.cassa < needD) { p.prepMsg = `<i>mancano ${Math.ceil(needD - world.cassa)} ducati</i>`; return; }
     world.legna -= needL; world.cassa -= needD;
     p.stage = 'lavori';
-    if (needL || needD) chronicle(`Per ${art(p.id)} si usarono ${needL} carri di legna${needD ? ` e si pagarono ${needD} ducati ai mastri` : ''}: cominciano i lavori.`);
+    if (needL || needD) chronicle(`Per ${art(p.id)} si usarono ${carri(needL)} di legna${needD ? ` e si pagarono ${needD} ducati ai mastri` : ''}: cominciano i lavori.`);
   }
 
   // Legna: d'inverno si brucia per scaldarsi, si taglia nel bosco o si compra dal mercante
@@ -3676,8 +3688,8 @@
       if (n >= 1) {
         world.lastBuy = simClock;
         world.legna += n; world.cassa -= n * PREZZO_LEGNA; world.boughtTot += n;
-        chronicle(`Si comprarono ${n} carri di legna dal mercante della città sul mare, per ${Math.round(n * PREZZO_LEGNA)} ducati.`);
-        pushBrainLog(`🪵 Comprati ${n} carri di legna (−${Math.round(n * PREZZO_LEGNA)} ducati)`, 'build');
+        chronicle(`Si comprarono ${carri(n)} di legna dal mercante della città sul mare, per ${Math.round(n * PREZZO_LEGNA)} ducati.`);
+        pushBrainLog(`🪵 Comprati ${carri(n)} di legna (−${Math.round(n * PREZZO_LEGNA)} ducati)`, 'build');
       }
     }
     let cutters = villagers.filter(v => v.task === 'bosco');
@@ -4091,14 +4103,14 @@
     const hurt = rng() < 0.5 ? a : b;
     hurt.energy = Math.max(10, hurt.energy - 40);
     need.sicurezza = Math.min(100, need.sicurezza + 6);
-    chronicle(`Rissa all’osteria tra ${a.name} ${a.cognome} e ${b.name} ${b.cognome}: volarono pugni e spuntò un coltello, e ${hurt.name} ${hurt.sex === 'F' ? 'finì ferita' : 'finì ferito'}.`);
+    chronicle(`Rissa all’osteria tra ${a.name} ${a.cognome} ${ed(b.name)} ${b.name} ${b.cognome}: volarono pugni e spuntò un coltello, e ${hurt.name} ${hurt.sex === 'F' ? 'finì ferita' : 'finì ferito'}.`);
     const prior = world.peaces.find(p => (p.a === a.id && p.b === b.id) || (p.a === b.id && p.b === a.id));
     if (prior) { world.peaces.splice(world.peaces.indexOf(prior), 1); podesta(a, b); return; }
     world.peaces.push({ a: a.id, b: b.id, day: dayCount });
     J.peaces++;
     setRel(a, b, -0.1); setRel(b, a, -0.1);
     const M = people.get(world.marigoId);
-    chronicle(`${M && M.alive ? `Il marigo ${M.name}` : 'Il parroco'} li portò dal notaio: davanti a due testimoni ${a.name} e ${b.name} firmarono una carta di pace, con la pena di 25 ducati per chi l’avesse rotta. Ognuna delle due famiglie pagò 3 ducati al notaio.`);
+    chronicle(`${M && M.alive ? `Il marigo ${M.name}` : 'Il parroco'} li portò dal notaio: davanti a due testimoni ${a.name} ${ed(b.name)} ${b.name} firmarono una carta di pace, con la pena di 25 ducati per chi l’avesse rotta. Ognuna delle due famiglie pagò 3 ducati al notaio.`);
   }
   function podesta(a, b) {
     const J = world.justice;
@@ -4107,11 +4119,11 @@
     const other = guilty === a ? b : a;
     if (((guilty.traits && guilty.traits.test) || 0.5) > 0.75 && rng() < 0.5) {
       J.bans++;
-      chronicle(`${a.name} e ${b.name} ruppero la carta di pace. Il caso andò al Podestà di Vicenza, che condannò ${guilty.name} ${guilty.cognome} al bando: dovette lasciare il borgo e il territorio vicentino per cinque anni.`);
+      chronicle(`${a.name} ${ed(b.name)} ${b.name} ruppero la carta di pace. Il caso andò al Podestà di Vicenza, che condannò ${guilty.name} ${guilty.cognome} al bando: dovette lasciare il borgo e il territorio vicentino per cinque anni.`);
       banish(guilty);
     } else {
       J.fines++;
-      chronicle(`${a.name} e ${b.name} ruppero la carta di pace. Il Podestà di Vicenza condannò ${guilty.name} ${guilty.cognome} a pagare la pena di 25 ducati, metà al fisco e metà alla famiglia di ${other.name}.`);
+      chronicle(`${a.name} ${ed(b.name)} ${b.name} ruppero la carta di pace. Il Podestà di Vicenza condannò ${guilty.name} ${guilty.cognome} a pagare la pena di 25 ducati, metà al fisco e metà alla famiglia di ${other.name}.`);
       setRel(guilty, other, -0.25); setRel(other, guilty, -0.2);
     }
   }
@@ -4168,12 +4180,12 @@
       const stubborn = (((a.traits && a.traits.test) || 0.5) + ((b.traits && b.traits.test) || 0.5)) / 2;
       if (easter && pr && pr !== a && pr !== b && rng() < 0.5 * ((a.faith + b.faith) / 2)) {
         makePeace(a, b, 0.35); J.priest++;
-        logEvent('pace', `A Pasqua ${pr.name} convinse ${a.name} e ${b.name} a fare pace prima della comunione.`);
+        logEvent('pace', `A Pasqua ${pr.name} convinse ${a.name} ${ed(b.name)} ${b.name} a fare pace prima della comunione.`);
         continue;
       }
       if (worst > -0.6 && marigo && marigo !== a && marigo !== b && rng() < 0.3 * (1 - stubborn) * (0.5 + (marigo.rep ?? 0.5))) {
         makePeace(a, b, 0.35); J.mediated++;
-        logEvent('pace', `Il marigo ${marigo.name} mise pace tra ${a.name} e ${b.name}.`);
+        logEvent('pace', `Il marigo ${marigo.name} mise pace tra ${a.name} ${ed(b.name)} ${b.name}.`);
         continue;
       }
       if (worst <= -0.6 && rng() < 0.15) brawl(a, b);
@@ -4738,7 +4750,7 @@
     try {
       const p = world.project;
       const data = {
-        v: 3, simClock, need, nextId, snowCover,
+        v: 3, simClock, need, nextId, snowCover, lastSampleDay,
         built: world.built, turbid: world.turbid, faithTried: world.faithTried, chron: world.chron, firstKnown,
         births: world.births, deaths: world.deaths, marriages: world.marriages, hist: world.hist,
         events: world.events.slice(-1500), evN: world.evN, evCount: world.evCount,
@@ -4747,7 +4759,7 @@
           ev: { justice: world.justice, peaces: world.peaces, marigoId: world.marigoId, marigoYear: world.marigoYear, comet: world.comet || null, c2Start: world.c2Start ?? null, ponente: !!world.ponente, plagueDeadTot: world.plagueDeadTot || 0, recovery: world.recovery || null, plague: world.plague, cityPlague: world.cityPlague, maize: world.maize, maizeTrial: world.maizeTrial, happened: world.happened, floodDay: world.floodDay },
           prayStats: world.prayStats, prayers: world.prayers, ctrl: world.ctrl, massLast: world.massLast,
           trees: TREES.map(t => [t.state === 'stump' ? 1 : 0, Math.round(t.regrowAt)]) },
-        project: p ? { id: p.id, progress: p.progress, proposer: p.proposer.id, withFilter: p.withFilter } : null,
+        project: p ? { id: p.id, progress: p.progress, proposer: p.proposer.id, withFilter: p.withFilter, stage: p.stage } : null,
         living: villagers.map(v => packPerson(v)),
         dead: world.dead.slice(-160).map(v => packPerson(v, 40)),
         exiles: world.exiles.map(e => { const x = people.get(e.id); return x ? Object.assign(packPerson(x, 40), { until: e.until }) : null; }).filter(Boolean),
@@ -4771,6 +4783,7 @@
       for (const v of living) { people.set(v.id, v); villagers.push(v); }
       nextId = data.nextId || (Math.max(...people.keys()) + 1);
       simClock = data.simClock || simClock;
+      if (data.lastSampleDay) lastSampleDay = data.lastSampleDay;     // la giornata già contata non si ripete
       snowCover = data.snowCover || 0;
       Object.assign(need, data.need || {});
       world.turbid = !!data.turbid;
@@ -4804,6 +4817,7 @@
         startProject({ id: data.project.id, proposer, votes: 0 }, null);
         world.project.progress = data.project.progress || 0;
         world.project.withFilter = data.project.withFilter !== false;
+        if (data.project.stage) world.project.stage = data.project.stage;   // legna e ducati già pagati restano pagati
       }
       return true;
     } catch (e) {
