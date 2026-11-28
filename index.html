@@ -357,6 +357,9 @@
   .cb .cn, .cb .cp, .cb .cr { text-align: right; font-family: 'Courier New', monospace; color: #f0efec; }
   .cb .cr { color: #a9a79f; }
   #obs h5.sech { font-size: 12px; font-weight: normal; color: #a9a79f; letter-spacing: 1.5px; text-transform: uppercase; margin: 6px 0 8px; }
+  .nomi { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 8px; font-size: 12.5px; color: #c3c2b7; }
+  .nomi b { color: #f0efec; font-weight: normal; display: block; margin-bottom: 4px; }
+  .nomi .nm { display: flex; justify-content: space-between; border-bottom: 1px solid #2a2927; padding: 2px 0; }
   .obtn { background: #2b2a27; color: #f0efec; border: 1px solid #45443f; border-radius: 6px; padding: 4px 10px; font-family: inherit; cursor: pointer; }
   .etab td.evt { white-space: normal; min-width: 320px; }
   @media (max-width: 980px) { .ppl { grid-template-columns: 1fr; height: auto; } .tbl-wrap { max-height: 45vh; } }
@@ -2330,7 +2333,8 @@
     'Bettina', 'Marietta', 'Cecilia', 'Pasqua', 'Anzola', 'Isabetta', 'Lucrezia', 'Zanetta', 'Franceschina', 'Giustina', 'Paola',
     'Cristina', 'Santa', 'Laura', 'Dorotea', 'Vittoria', 'Benvenuta'];
   const COGNOMI = ['Dalla Costa', 'Zanon', 'Bortolan', 'Pegoraro', 'Rigon', 'Marchetto', 'Cracco', 'Dal Molin', 'Fabris', 'Zordan',
-    'Toniolo', 'Basso', 'Carraro', 'Zamberlan', 'Sartori', 'Pozza'];
+    'Toniolo', 'Basso', 'Carraro', 'Zamberlan', 'Sartori', 'Pozza', 'Zanella', 'Carollo', 'Bonato', 'Pellizzari', 'Scalco', 'Dal Lago',
+    'Lovato', 'Visonà', 'Zanin', 'Ceccato', 'Faggion', 'Zocca', 'Cailotto', 'Brazzale', 'Lain', 'Dalla Pozza', 'Zarantonello', 'Cenzato'];
   const FEMALE = new Set(NOMI_F);
   const people = new Map();             // tutte le persone, vive e morte, per id
   let nextId = 1;
@@ -2355,11 +2359,85 @@
     people.set(v.id, v);
     return v;
   }
+  // ======================================================================
+  //  Nomi del posto, come nei registri di battesimo vicentini del Cinquecento:
+  //  forme venete, il nome dei nonni, il nome del fratellino morto, il santo del giorno,
+  //  e le mode che cambiano dopo il Concilio di Trento (1563)
+  // ======================================================================
+  const ERA_M = [
+    ['Zuanne', 10], ['Antonio', 8], ['Francesco', 6], ['Bortolo', 6], ['Domenego', 5], ['Piero', 5], ['Zorzi', 4], ['Andrea', 4],
+    ['Marco', 4], ['Nicolò', 3], ['Gasparo', 3], ['Battista', 4], ['Isepo', 3], ['Lunardo', 3], ['Bernardin', 2], ['Valentin', 2],
+    ['Vettor', 2], ['Polo', 2], ['Girolamo', 2], ['Agostin', 2], ['Mattio', 3], ['Stefano', 3], ['Simon', 2], ['Lorenzo', 3],
+    ['Iacomo', 4], ['Bastian', 3], ['Alvise', 2], ['Tomaso', 2], ['Bernardo', 2], ['Michiel', 2], ['Martin', 2], ['Gregorio', 1],
+    // dopo il Concilio di Trento: nomi composti e nuovi santi
+    ['Zuan Battista', 6, 1563], ['Zuan Maria', 4, 1565], ['Zuan Domenego', 3, 1570], ['Felice', 2, 1575], ['Carlo', 5, 1585], ['Ignazio', 2, 1622],
+  ];
+  const ERA_F = [
+    ['Caterina', 8], ['Maddalena', 6], ['Lucia', 6], ['Menega', 6], ['Anzola', 5], ['Isabetta', 4], ['Zanetta', 5], ['Marietta', 4],
+    ['Pasqua', 3], ['Santa', 3], ['Orsola', 3], ['Franceschina', 4], ['Giustina', 2], ['Paola', 3], ['Cecilia', 3], ['Lucrezia', 3],
+    ['Laura', 2], ['Dorotea', 2], ['Vittoria', 2], ['Benvenuta', 2], ['Fiore', 2], ['Margarita', 4], ['Agnese', 3], ['Bona', 2],
+    ['Chiara', 2], ['Cristina', 2], ['Elena', 3], ['Antonia', 3], ['Bettina', 2],
+    ['Maria', 10, 1563], ['Maria Maddalena', 3, 1570], ['Anna Maria', 4, 1575], ['Elisabetta', 3, 1580], ['Teresa', 4, 1622],
+  ];
+  // il santo del giorno di nascita: [mese, dal giorno, al giorno, nome maschile, nome femminile, festa]
+  const SANTI = [
+    [0, 14, 20, 'Antonio', 'Antonia', 'Sant’Antonio abate'], [1, 1, 4, null, 'Maria', 'la Candelora'],
+    [2, 16, 21, 'Isepo', null, 'San Giuseppe'], [3, 1, 15, 'Pasqual', 'Pasqua', 'la Pasqua'], [3, 22, 27, 'Marco', null, 'San Marco'],
+    [5, 10, 15, 'Antonio', 'Antonia', 'Sant’Antonio di Padova'], [5, 21, 26, 'Zuanne', 'Zanetta', 'San Giovanni Battista'],
+    [5, 27, 30, 'Piero', null, 'San Pietro'], [6, 22, 27, 'Iacomo', 'Anna', 'San Giacomo e Sant’Anna'], [7, 8, 12, 'Lorenzo', null, 'San Lorenzo'],
+    [7, 13, 18, 'Rocco', 'Maria', 'l’Assunta e San Rocco'], [8, 6, 10, null, 'Maria', 'la Natività della Madonna'],
+    [9, 1, 6, 'Francesco', 'Franceschina', 'San Francesco'], [10, 1, 3, 'Santo', 'Santa', 'Ognissanti'], [10, 9, 13, 'Martin', null, 'San Martino'],
+    [11, 4, 8, 'Nicolò', null, 'San Nicolò'], [11, 12, 15, null, 'Lucia', 'Santa Lucia'], [11, 23, 28, 'Natale', 'Natalina', 'Natale'],
+  ];
+  const baseName = (n) => String(n || '').replace(/^(Don|Caporale) /, '').replace(/ (di .+|il Giovane|Secondo|Terzo|detto .+)$/, '');
+  function eraName(sex, yr) {
+    const list = sex === 'F' ? ERA_F : ERA_M;
+    const late = clamp((yr - 1563) / 40, 0, 1);
+    let tot = 0;
+    const w = list.map(([n, wt, from]) => { const x = from ? wt * clamp((yr - from) / 20, 0, 1) : wt * (1 - 0.3 * late); tot += x; return x; });
+    let r = rng() * tot;
+    for (let i = 0; i < list.length; i++) { r -= w[i]; if (r <= 0) return list[i][0]; }
+    return list[0][0];
+  }
+  function saintOf(d, sex) {
+    for (const [m, a, b, nm, nf, festa] of SANTI) if (d.getMonth() === m && d.getDate() >= a && d.getDate() <= b && (sex === 'F' ? nf : nm)) return [sex === 'F' ? nf : nm, festa];
+    return null;
+  }
+  // il nome di un nuovo nato: [nome, perché]
+  function childName(sex, mother, father, age) {
+    const d = calDate(birthDayFor(age || 0)), yr = d.getFullYear();
+    const kids = [];
+    for (const par of [mother, father]) if (par) for (const id of par.children || []) { const k = people.get(id); if (k && !kids.includes(k)) kids.push(k); }
+    const same = kids.filter(k => k.sex === sex);
+    const dead = same.find(k => !k.alive && !k.banished && k.age < 6 && !same.some(o => o.alive && baseName(o.name) === baseName(k.name)));
+    if (dead && rng() < 0.6) return [baseName(dead.name), `come ${sex === 'F' ? 'la sorellina morta' : 'il fratellino morto'}`];
+    const gp = (p) => (p ? people.get(sex === 'F' ? p.motherId : p.fatherId) : null);
+    const pg = gp(father), mg = gp(mother);
+    const liveSame = (n) => same.some(k => k.alive && baseName(k.name) === n);
+    if (same.length === 0 && pg && !liveSame(baseName(pg.name)) && rng() < 0.7) return [baseName(pg.name), `come ${sex === 'F' ? 'la nonna paterna' : 'il nonno paterno'}`];
+    if (same.length === 1 && mg && !liveSame(baseName(mg.name)) && rng() < 0.6) return [baseName(mg.name), `come ${sex === 'F' ? 'la nonna materna' : 'il nonno materno'}`];
+    const taken = new Set(same.filter(k => k.alive).map(k => baseName(k.name)));   // due fratelli vivi non si chiamano uguale
+    const st = saintOf(d, sex);
+    if (st && !taken.has(st[0]) && rng() < 0.35) return [st[0], `per ${st[1]}`];
+    for (let k = 0; k < 8; k++) { const n = eraName(sex, yr); if (!taken.has(n)) return [n, null]; }
+    return [eraName(sex, yr), null];
+  }
+  // se in famiglia c’è già qualcuno vivo con lo stesso nome, si aggiunge il nome del padre, come nei registri
+  function distinctName(name, cognome, father) {
+    if (father && villagers.some(v => v.name === name && v.cognome === cognome)) return `${name} di ${baseName(father.name)}`;
+    return name;
+  }
+  // cognomi di chi arriva: dalla terra d’origine, come allora
+  const COGNOMI_CAMPAGNA = ['da Malo', 'da Thiene', 'da Schio', 'da Marostica', 'da Lonigo', 'da Arzignano', 'da Valdagno', 'da Breganze', 'da Sandrigo', 'Trevisan', 'Padovan', 'Furlan', 'Veronese', 'Bergamasco'];
+  const COGNOMI_MARE = ['Schiavon', 'Greco', 'Candiotto', 'Furlan', 'Zaratin', 'dal Levante', 'Cipriotto', 'Trevisan'];
+  function newcomerSurname() { return rng() < 0.5 ? pick(COGNOMI_CAMPAGNA) : pick(COGNOMI); }
+  function seaSurname(v) { return v.conf === 'ortodossa' ? pick(['Greco', 'Candiotto', 'Cipriotto']) : pick(COGNOMI_MARE); }
+
   function freeName(sex) {
+    const yr = calDate(dayCount).getFullYear();
     const used = new Set(villagers.map(v => v.name));
-    const pool = (sex === 'F' ? NOMI_F : NOMI_M).filter(n => !used.has(n));
-    if (pool.length) return pick(pool);
-    return pick(sex === 'F' ? NOMI_F : NOMI_M) + ' ' + pick(['il Giovane', 'Secondo', 'Terzo', 'detto Rosso']);
+    for (let k = 0; k < 6; k++) { const n = eraName(sex, yr); if (!used.has(n)) return n; }
+    return eraName(sex, yr);
   }
   const birthDayFor = (age) => dayCount - Math.round(age * 365 / DAYS_PER_SIMDAY);
 
@@ -2407,12 +2485,13 @@
     const sex = rng() < 0.5 ? 'F' : 'M';
     const home = mother.homePath || (father && father.homePath) || pick(WALK_PATHS);
     const c = registerPerson({
-      name: freeName(sex), sex, cognome: father ? father.cognome : mother.cognome, age,
+      name: '', sex, cognome: father ? father.cognome : mother.cognome, age,
       fatherId: father ? father.id : null, motherId: mother.id, spouseId: null,
       role: sex === 'F' ? 'Bambina' : 'Bambino', mestiere: null, place: 'Contrade del borgo murato', kind: 'child', speakKey: 'child',
       path: home, homePath: home, phase: rng(), speed: randRange(0.02, 0.04) * (rng() < 0.5 ? 1 : -1), zOff: randRange(-0.25, 0.25),
       tunic: pick(TUNIC_COLS), hose: [0.25, 0.24, 0.22], hat: null, x: 0, y: home.y, z: home.z,
     });
+    { const [nm, why] = childName(sex, mother, father, age); c.name = distinctName(nm, c.cognome, father); c.nameWhy = why; }
     c.speak = SPEAK.child;
     const base = father ? (mother.faith + father.faith) / 2 : mother.faith;
     initAgentBrain(c, clamp(base + randRange(-0.12, 0.12), 0.1, 0.95));
@@ -2471,7 +2550,7 @@
   function newcomer(sex, role) {
     const wp = pick(WALK_PATHS);
     const v = registerPerson({
-      name: freeName(sex), sex, cognome: pick(COGNOMI), age: randRange(24, 40), role, mestiere: role,
+      name: freeName(sex), sex, cognome: newcomerSurname(), age: randRange(24, 40), role, mestiere: role,
       place: 'Contrade del borgo murato', kind: 'citizen', speakKey: 'citizen', fatherId: null, motherId: null, spouseId: null,
       path: wp, homePath: wp, phase: rng(), speed: randRange(0.032, 0.056) * (rng() < 0.5 ? 1 : -1), zOff: randRange(-0.22, 0.22),
       tunic: pick(TUNIC_COLS), hose: [0.25, 0.24, 0.22], hat: rng() < 0.45 ? [0.46, 0.34, 0.22] : null, x: 0, y: wp.y, z: wp.z, newcomer: true,
@@ -2552,7 +2631,7 @@
     const father = people.get(mother.spouseId);
     const c = makeChild(mother, father, 0);
     world.births++;
-    chronicle(`Nacque ${c.sex === 'F' ? 'una bambina' : 'un bambino'}, ${c.name} ${c.cognome}, ${c.sex === 'F' ? 'figlia' : 'figlio'} di ${father ? father.name + ' e di ' : ''}${mother.name}.`);
+    chronicle(`Nacque ${c.sex === 'F' ? 'una bambina' : 'un bambino'}, ${c.sex === 'F' ? 'figlia' : 'figlio'} di ${father ? father.name + ' e di ' : ''}${mother.name}: al battesimo ${c.sex === 'F' ? 'la' : 'lo'} chiamarono ${c.name}${c.nameWhy ? `, ${c.nameWhy}` : ''}.`);
     pushBrainLog(`👶 Nato <b>${c.name} ${c.cognome}</b>`, 'social');
   }
   // Saperi di mestiere: passano in famiglia, tra chi fa lo stesso lavoro o tra chi lavora insieme al cantiere
@@ -3667,6 +3746,7 @@
     v.prejudice = randRange(0.05, 0.25);
     v.daMare = true;
     if (rng() < 0.12) v.conf = 'ortodossa';   // la comunità greca della città sul mare
+    v.cognome = seaSurname(v);
   }
   const avgTone = () => villagers.reduce((s, v) => s + (v.tone || 0), 0) / Math.max(1, villagers.length);
   const isDifferent = (v) => Math.abs((v.tone || 0) - avgTone()) > 0.3;
@@ -4625,7 +4705,7 @@
   let skipSave = false;
   const PERSON_KEYS = ['id', 'name', 'cognome', 'cognomeNascita', 'sex', 'kind', 'role', 'mestiere', 'place', 'oxIdx', 'speakKey',
     'phase', 'speed', 'zOff', 'tunic', 'hose', 'hat', 'faceX', 'faceZ', 'homeX', 'homeY', 'homeZ', 'fatherId', 'motherId', 'spouseId',
-    'widowed', 'predecessor', 'forgot', 'houseIdx', 'tone', 'prejudice', 'refused', 'slighted', 'daMare', 'conf', 'prayed', 'answered', 'unanswered', 'sick', 'immune', 'traits', 'rep', 'rel', 'sup', 'wrongs', 'amulet', 'inventions', 'banished', 'exiledSpouse', 'children', 'lessons', 'mistakes', 'curfewBuffer', 'rainCaution', 'restRatio', 'bornDay', 'deathDay', 'newcomer'];
+    'widowed', 'predecessor', 'forgot', 'houseIdx', 'tone', 'prejudice', 'refused', 'slighted', 'daMare', 'conf', 'prayed', 'answered', 'unanswered', 'sick', 'immune', 'traits', 'rep', 'rel', 'sup', 'wrongs', 'amulet', 'inventions', 'banished', 'exiledSpouse', 'nameWhy', 'children', 'lessons', 'mistakes', 'curfewBuffer', 'rainCaution', 'restRatio', 'bornDay', 'deathDay', 'newcomer'];
   function packPerson(v, histMax) {
     const o = {};
     for (const k of PERSON_KEYS) if (v[k] !== undefined && v[k] !== null) o[k] = v[k];
@@ -5618,6 +5698,7 @@
         ${cardHtml('ob-noti', 'Regole conosciute nel borgo', `quante delle ${KNOW_IDS.length} regole sono note ad almeno una persona viva`)}
         ${cardHtml('ob-bis', 'Bisogni del borgo', 'pressione 0–100 · oltre 55 si riunisce la vicinia', 'tall')}
         ${cardHtml('ob-opere', 'Opere pratiche costruite', 'cisterne, rogge, granai, portici…')}
+        <div class="vcard" id="ob-nomi"><h4>Nomi più diffusi oggi</h4><div class="sub">tra i vivi: cambiano con le generazioni (nonni, santi del giorno, mode dopo il Concilio di Trento)</div><div class="nomi" id="ob-nomi-list"></div></div>
         ${cardHtml('ob-case', 'Abitanti e posti in casa', 'quando gli abitanti superano i posti comodi, serve spazio nuovo')}
         ${cardHtml('ob-preg', 'Pregiudizio medio degli adulti', 'una credenza falsa: cala vivendo vicini, lavorando insieme e vedendo i fatti')}
         ${cardHtml('ob-pelle', 'Abitanti per colore della pelle', 'nella simulazione il colore non cambia nessuna capacità')}
@@ -5656,6 +5737,12 @@
     lineChart($('ob-lez'), { series: [{ name: 'Regole per persona', col: OBS_COLS[0], pts: ser('lez') }] });
     lineChart($('ob-noti'), { series: [{ name: 'Regole conosciute', col: OBS_COLS[0], pts: ser('noti') }], yMax: KNOW_IDS.length, yFmt: fmtInt });
     lineChart($('ob-bis'), { series: NEEDS.map((n, i) => ({ name: n.name, col: OBS_COLS[i], pts: ser(n.id) })), yMax: 100, yFmt: fmtInt });
+    {
+      const top = (sex) => { const c = {}; for (const v of villagers) if (v.sex === sex && v.kind !== 'priest') { const n = baseName(v.name); c[n] = (c[n] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 8); };
+      const col = (t, l) => `<div><b>${t}</b>${l.map(([n, k]) => `<div class="nm"><span>${n}</span><span>${k}</span></div>`).join('')}</div>`;
+      const h = col('Uomini', top('M')) + col('Donne', top('F'));
+      const el = $('ob-nomi-list'); if (el && el._h !== h) { el.innerHTML = h; el._h = h; }
+    }
     lineChart($('ob-opere'), { series: [{ name: 'Opere', col: OBS_COLS[0], pts: ser('opere') }], yFmt: fmtInt });
     lineChart($('ob-preg'), { series: [{ name: 'Pregiudizio', col: OBS_COLS[0], pts: H.filter(h => h.preg != null).map(h => [h.d, h.preg]) }], yMax: 100, yFmt: fmtPct });
     lineChart($('ob-sup'), { series: [{ name: 'Aria cattiva', col: OBS_COLS[0], pts: H.filter(h => h.sA != null).map(h => [h.d, h.sA]) }, { name: 'Comete', col: OBS_COLS[1], pts: H.filter(h => h.sC != null).map(h => [h.d, h.sC]) }, { name: 'Malocchio', col: OBS_COLS[2], pts: H.filter(h => h.sM != null).map(h => [h.d, h.sM]) }], yMax: 100, yFmt: fmtPct });

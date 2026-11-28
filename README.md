@@ -137,6 +137,16 @@ Dalla scheda di un paesano nel borgo, il pulsante **📊 Scheda completa** apre 
   finché non si alzano gli **argini**. **Il mais** («sorgo turco») arriva dalla città verso metà secolo: il primo raccolto può fallire,
   poi rende più del frumento e accanto alla strada del mare cresce un campo che cambia colore con le stagioni.
 
+## Nomi del posto
+
+Come nei registri di battesimo vicentini del Cinquecento: nomi in forma veneta (Zuanne, Zorzi, Isepo, Bortolo, Domenego, Menega, Anzola, Zanetta…);
+il primo figlio prende il nome del nonno paterno, la prima figlia quello della nonna paterna, poi i nonni materni;
+il nome del fratellino morto passa al nuovo nato; a volte si sceglie il santo del giorno (Zuanne a San Giovanni, Rocco a San Rocco, Natale a Natale);
+dopo il Concilio di Trento (1563) si diffondono i nomi composti (Zuan Battista, Zuan Maria) e Maria, poi Carlo (San Carlo Borromeo).
+Se in famiglia c'è già qualcuno con lo stesso nome si aggiunge il patronimico («Bastian di Agostin»).
+Chi arriva da fuori ha il cognome della sua terra: da Malo, da Thiene, da Schio, Trevisan, Padovan, Furlan; dal porto Schiavon, Greco, Candiotto.
+Nell'Osservatorio, «Nomi più diffusi oggi».
+
 ## Menti più profonde
 
 - **Carattere**: ognuno è più o meno curioso, prudente, testardo e chiacchierone (in parte come i genitori).
