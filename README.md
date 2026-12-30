@@ -14,6 +14,9 @@ Oppure scarica il repo e apri `index.html` con un browser recente (Chrome, Edge 
 Il borgo si salva da solo nel browser: riaprendo la pagina la cronaca riprende da dove era rimasta.
 Per ricominciare usa il pulsante **Nuovo borgo** oppure apri `index.html?nuovo`.
 
+Sul desktop c'è la scorciatoia **HYDROGEN Terraferma 1532** (icona `icona/hydrogen.ico`): lancia `launch.bat` e apre la versione online,
+così ritrovi sempre lo stesso salvataggio del browser. Per giocare in locale senza rete apri direttamente `index.html`.
+
 **💾 Salvataggi**: oltre al salvataggio automatico puoi tenere fino a 8 momenti precisi della storia (con un nome) e ripartire da lì con **Carica**,
 oppure **esportare** la storia in un file `.json` e **importarla** su un altro computer o passarla ad altri: si riprende dallo stesso istante.
 (HYDROGEN 3 usa un salvataggio nuovo: i borghi salvati con la versione 2 ripartono da capo.)
@@ -224,6 +227,12 @@ per i computer meno potenti.
 - Clic su un paesano: pensieri, memoria e lezioni apprese · Clic su un edificio: nota storica ed effetto
 - **Regia automatica**: la camera vola sulla vicinia, sui cantieri e sulle inaugurazioni
 - **Audio**: campane, tuoni, pioggia e martelli (sintetizzati, nessun file esterno)
+
+## Test
+
+`python tests/test_smoke.py` (Playwright + Chromium headless) fa girare la simulazione per oltre 60 giorni e controlla:
+nessun errore console/pagina, elezioni del sindaco con bilancio, Libro delle Carte, Voci del borgo, indice di rinascita,
+grafici e schede dell'Osservatorio, ricarica del salvataggio nuovo e compatibilità con un salvataggio v3 senza i campi nuovi.
 
 `originale-v1.html` è la prima versione dell'esperimento, conservata per confronto.
 I prossimi passi sono in [TODO.md](TODO.md).

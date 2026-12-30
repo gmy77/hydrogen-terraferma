@@ -1,0 +1,6 @@
+# Dati locali dell'assistente (non fanno parte del progetto)
+.claude/
+
+# Cache Python dei test
+__pycache__/
+*.pyc
