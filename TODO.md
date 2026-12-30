@@ -35,7 +35,7 @@ Ogni evento mette alla prova il sapere accumulato: chi è preparato passa, chi n
 - [x] **Fiducia tra le persone**: si dà più peso a chi ha avuto ragione in passato; chi ha proposto opere riuscite guadagna credito
 - [x] **Carattere** di ogni paesano (curioso, prudente, testardo, chiacchierone) che cambia come impara e come insegna
 - [x] **Amicizie e rancori** che decidono chi parla con chi
-- [x] **Liti e giustizia**: marigo eletto, parroco paciere, carta di pace dal notaio, Podestà con multa o bando (28/11/2026)
+- [x] **Liti e giustizia**: sindaco eletto da tutti gli adulti, parroco paciere, carta di pace dal notaio, Podestà con multa o bando (28/11/2026; elezione popolare del sindaco il 30/12/2026)
 
 ## 4. Un'economia vera
 
@@ -77,9 +77,23 @@ Ogni evento mette alla prova il sapere accumulato: chi è preparato passa, chi n
 - [ ] Festa del Vino automatica in autunno con la vendemmia, sagra del patrono
 - [ ] Bambini che vanno a scuola dal prete o dallo scrivano e imparano a leggere
 
+## ✅ 9. Il comune che impara: sindaco, Libro delle Carte, voci (fatto, 30/12/2026)
+
+- [x] **Sindaco eletto da tutti gli adulti** ogni anno: candidati con programma legato a un bisogno, discorsi, voti palesi,
+      bilancio di fine mandato (buon mandato / discreto / senza lode né infamia / fallito) che alza o abbassa la fiducia
+- [x] **Libro delle Carte** tenuto da Alvise lo Scrivano: proposte dei paesani, firme con quorum, controlli ogni due giorni,
+      multe a chi non rispetta, apprendimento per esempio, carte sciolte dal sindaco, carte bocciate
+- [x] **Voci del borgo**: dialoghi veri tra paesani vicini (errori e correzioni, carte, sindaco, peste, bisogni, vita quotidiana),
+      con riga in basso, memoria nella scheda della persona e flusso nell'Osservatorio
+- [x] **Indice di rinascita (0–100)** e traiettoria del borgo: livelli cronologicamente annotati, grafico nel Borgo e nel Comune
+- [x] **Osservatorio → Comune**: sindaco, programma, elezioni con barre dei voti, storico con bilancio, Libro delle Carte, Voci del borgo
+- [ ] Seggi in piazza il giorno del voto (paesani radunati al pozzo/mercato) e comizi dei candidati
+- [ ] Carte proposte direttamente dai candidati nel programma del sindaco
+- [ ] Voci scambiate anche a casa tra familiari e al lavatoio (oggi solo per strada)
+
 ## 8. Note tecniche
 
-- [ ] Il file `index.html` è ormai di circa 4100 righe: valutare se dividerlo in più file mantenendo la pubblicazione semplice su GitHub Pages
+- [ ] Il file `index.html` è ormai di circa 6900 righe: valutare se dividerlo in più file mantenendo la pubblicazione semplice su GitHub Pages
 - [ ] Prova automatica (test) che fa girare 50 anni e controlla che popolazione e sapere restino plausibili
 - [ ] Controllare la dimensione del salvataggio dopo molti decenni (limite del browser circa 5 MB)
 

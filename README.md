@@ -60,13 +60,16 @@ oppure **esportare** la storia in un file `.json` e **importarla** su un altro c
 
 Il pulsante **📊 Osservatorio** (o `index.html#osservatorio`) apre una pagina di grafici:
 
-- **Borgo:** popolazione e bambini, piramide delle età, nascite e morti, età media, fede media, regole apprese,
+- **Borgo:** popolazione e bambini, **indice di rinascita**, piramide delle età, nascite e morti, età media, fede media, regole apprese,
   regole conosciute, i cinque bisogni e le opere costruite, giorno per giorno.
 - **Persone:** l'elenco di tutti, vivi e defunti, ordinabile e con ricerca. Per ognuno: gli aspetti di oggi (energia, sete, fede, prudenza,
   regole sapute, errori, regole dimenticate), la famiglia (genitori, coniuge, figli), la sua storia in grafico e una
   **simulazione di 1000 vite possibili** da oggi, con probabilità di essere vivo a ogni età, età attesa alla morte,
   rischio di morire entro un anno e probabilità di sposarsi o avere un figlio.
 - **Sapere:** come si diffonde ogni regola nel tempo, chi l'ha scoperta per primo e quanti la sanno oggi.
+- **Comune** (anche dal pulsante **🎖 Comune**): il sindaco in carica e il suo programma, l'**indice di rinascita** nel tempo,
+  l'ultima elezione con i voti di ogni candidato, il **Libro delle Carte** (carte attive, bocciate, sciolte, firmatari, rispetto e multe),
+  le **voci del borgo** (che cosa si dicono i paesani) e lo storico delle elezioni con il bilancio di ogni mandato.
 
 - **Registro** (anche dal pulsante **🧮 Registro**): ogni cosa che accade riceve un numero progressivo, con data, ora,
   giorno simulato e i valori del borgo in quell'istante (abitanti, i cinque bisogni, regole conosciute).
@@ -165,14 +168,33 @@ Nell'Osservatorio, «Nomi più diffusi oggi».
 ## Liti e giustizia
 
 Come nella Terraferma veneziana del Cinquecento:
-- ogni anno i capifamiglia eleggono il **marigo**, il capo del comune (di solito chi gode di più fiducia, prudente e poco testardo):
-  tiene i conti e compone le **liti piccole**;
+- ogni anno **tutti gli abitanti maggiorenni** eleggono il **sindaco** (prima era il marigo scelto dai capifamiglia):
+  ogni candidato porta un **programma** legato a uno dei bisogni del borgo e un breve discorso; il voto pesa fiducia, carattere,
+  relazioni, pregiudizio, fede e quanto quel bisogno si sente urgente. Il sindaco tiene i conti del comune, compone le **liti piccole**,
+  dà una spinta all'economia e al cantiere del proprio programma; a fine mandato il borgo tira il **bilancio** (buon mandato, discreto,
+  senza lode né infamia, fallito) e la sua fama sale o cala di conseguenza;
 - a **Pasqua** il **parroco** fa da paciere prima della comunione;
 - quando un rancore diventa grosso si arriva alla **rissa** all'osteria, con un ferito: allora si va dal **notaio** per la **carta di pace**,
   con testimoni e 25 ducati di pena per chi la rompe;
 - se la pace si rompe, il caso va al **Podestà di Vicenza**: **multa** o, per i più testardi, **bando** per cinque anni.
   Il bandito poi torna, e chi aveva un ruolo speciale lo trova preso da altri.
-- Nell'Osservatorio il grafico «Liti e giustizia»; nel Registro le categorie Marigo, Pace, Rissa, Bando e Podestà.
+- Nell'Osservatorio il grafico «Liti e giustizia»; nel Registro le categorie Sindaco, Pace, Rissa, Bando e Podestà.
+
+## Il comune che impara: Libro delle Carte, voci e traiettoria
+
+- **Libro delle Carte** (tenuto da Alvise lo Scrivano): quando qualcuno ha imparato una regola (dall'esperienza, da un maestro o da un
+  errore) può proporla per iscritto. Diventa una **carta** del borgo con un titolo e un obbligo («Carta del granaio», «Bando del riparo»,
+  «Carta del buon vicinato»…). Gli adulti la firmano (serve un quorum) e chi firma si obbliga a rispettarla. Ogni due giorni simulati
+  si controlla chi la rispetta: chi non la rispetta paga una **multa** al comune e, spesso, impara la regola a proprie spese; se la carta
+  è rispettata insegna per l'esempio a chi non l'aveva firmata, fa calare il bisogno collegato, e quando troppi firmatari la ignorano
+  il sindaco la **scioglie**. Le carte bocciate per mancanza di firme restano annotate nel Libro.
+- **Voci del borgo**: quando due paesani si incontrano per strada, al pozzo o in piazza **parlano tra loro** di episodi veri della
+  simulazione: una regola sbagliata e chi la corregge, una carta appena firmata, il sindaco e il suo programma, la peste, il bisogno
+  più urgente, la festa o il tempo. Le ultime voci compaiono in basso per pochi secondi, restano nella scheda della persona e nell'Osservatorio.
+- **Indice di rinascita (0–100)**: misura se il borgo sta rifiorire o scivolare nel disastro, combinando bisogni, cassa, popolazione,
+  opere, sapere medio, carte attive e rispettate, giudizio del sindaco, pregiudizio e malattia. Ogni cambio di livello
+  (Disastro → Sofferenza → Faticosa stagnazione → Ripresa → Rinascita) finisce in cronaca e nel Registro; il grafico è nel Borgo e nel Comune.
+- Nel Registro due nuove categorie: **Carta del borgo** e **Traiettoria**.
 
 ## Il borgo diventa città
 

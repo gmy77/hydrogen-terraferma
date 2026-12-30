@@ -72,7 +72,7 @@
   #brain-log.collapsed #brain-log-header { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
   #brain-log.collapsed { width: auto; }
   .hud-zoom { zoom: var(--ui, 0.85); }
-  body.hud-hidden #hud-left, body.hud-hidden #brain-log, body.hud-hidden #hint { display: none !important; }
+  body.hud-hidden #hud-left, body.hud-hidden #brain-log, body.hud-hidden #hint, body.hud-hidden #voci-ticker { display: none !important; }
   #hud-show { position: fixed; top: 10px; left: 10px; z-index: 13; display: none; background: rgba(20, 16, 12, 0.88); color: #f2e6cf;
     border: 1px solid #8c6d46; border-radius: 6px; padding: 4px 10px; font-family: Georgia, serif; font-size: 13px; cursor: pointer; }
   body.hud-hidden #hud-show { display: block; }
@@ -362,6 +362,36 @@
   .nomi .nm { display: flex; justify-content: space-between; border-bottom: 1px solid #2a2927; padding: 2px 0; }
   .obtn { background: #2b2a27; color: #f0efec; border: 1px solid #45443f; border-radius: 6px; padding: 4px 10px; font-family: inherit; cursor: pointer; }
   .etab td.evt { white-space: normal; min-width: 320px; }
+  /* Comune: elezioni del sindaco, Libro delle Carte, voci dei paesani */
+  .votes { display: grid; gap: 6px; margin-top: 8px; }
+  .vrow { display: grid; grid-template-columns: 1fr 96px 34px; gap: 8px; align-items: center; font-size: 12.5px; color: #d6d3ca; }
+  .vrow .who { font-size: 11px; color: #a9a79f; font-style: italic; }
+  .vbar { height: 9px; background: #2e2d2a; border-radius: 5px; overflow: hidden; }
+  .vbar i { display: block; height: 100%; background: #3987e5; border-radius: 5px; }
+  .vrow.win .vbar i { background: #f0c375; }
+  .vrow.win b { color: #f0c375; }
+  .vrow .vc { text-align: right; font-family: 'Courier New', monospace; }
+  .carte-list { display: grid; gap: 8px; }
+  .carta { background: #1a1a19; border: 1px solid #2e2d2a; border-left: 3px solid #3987e5; border-radius: 8px; padding: 9px 12px; font-size: 12.5px; color: #d6d3ca; }
+  .carta.sciolta { border-left-color: #d9534f; opacity: 0.85; }
+  .carta.bocciata { border-left-color: #6b6a64; opacity: 0.72; }
+  .carta .ct { font-size: 14px; color: #f0efec; }
+  .carta .cs { font-size: 11.5px; color: #a9a79f; font-style: italic; margin-top: 2px; }
+  .carta .cm { margin-top: 5px; font-size: 12px; }
+  .carta .pill { display: inline-block; padding: 1px 7px; border-radius: 9px; font-size: 11px; background: #22303f; color: #8fb8f0; margin-left: 6px; }
+  .carta .pill.ok { background: #1d3228; color: #6ee7b7; }
+  .carta .pill.bad { background: #3a2220; color: #f2a49b; }
+  .voci-feed { display: grid; gap: 6px; max-height: 440px; overflow: auto; }
+  .voce { background: #1a1a19; border: 1px solid #2e2d2a; border-radius: 8px; padding: 7px 10px; font-size: 12.5px; color: #d6d3ca; }
+  .voce .vh { font-size: 11px; color: #f0c375; margin-bottom: 2px; }
+  .voce .vh span { color: #8f8d86; font-style: italic; margin-left: 6px; }
+  .voce.q { font-style: italic; color: #e4dccb; }
+  #voci-ticker { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%) translateY(8px); z-index: 12; max-width: min(640px, calc(100vw - 30px));
+    background: rgba(18, 15, 12, 0.9); border: 1px solid #7c6240; border-radius: 6px; padding: 5px 12px; color: #e8dcc4; font-size: 12px;
+    opacity: 0; pointer-events: none; transition: opacity 0.5s, transform 0.5s; box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
+  #voci-ticker.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #voci-ticker b { color: #f0c375; font-weight: normal; }
+  #voci-ticker span { font-style: italic; }
   @media (max-width: 980px) { .ppl { grid-template-columns: 1fr; height: auto; } .tbl-wrap { max-height: 45vh; } }
   @media (max-width: 900px) {
     #hud-left { max-width: calc(100vw - 20px); }
@@ -404,6 +434,7 @@
     <button id="btn-audio">Audio: OFF</button>
     <button id="btn-chron">📜 Cronaca</button>
     <button id="btn-obs">📊 Osservatorio</button>
+    <button id="btn-comune">🎖 Comune</button>
     <button id="btn-reg">🧮 Registro</button>
     <button id="btn-saves">💾 Salvataggi</button>
     <button id="btn-reset">Nuovo borgo</button>
@@ -461,6 +492,7 @@
       <button data-tab="borgo">Borgo</button>
       <button data-tab="persone">Persone</button>
       <button data-tab="sapere">Sapere</button>
+      <button data-tab="comune">Comune</button>
       <button data-tab="registro">Registro</button>
     </nav>
     <span class="date" id="obs-date"></span>
@@ -469,6 +501,7 @@
   <section id="obs-borgo"></section>
   <section id="obs-persone"></section>
   <section id="obs-sapere"></section>
+  <section id="obs-comune"></section>
   <section id="obs-registro"></section>
 </div>
 
@@ -496,6 +529,7 @@
 
 <div id="labels"></div>
 <div id="toast"><div class="t1">INAUGURAZIONE</div><div class="t2" id="toast-title"></div><div class="t3" id="toast-sub"></div></div>
+<div id="voci-ticker"></div>
 
 <div id="hint" class="hud-zoom">Trascina / WASD: muovi · Rotella o Q/E: zoom · Clic su paesani ed edifici per ispezionarli<br><span class="copy">Copyright (c) 2026 Pignolo Gimmy · con la collaborazione di Gemini e Claude</span></div>
 <div id="nogl">Questo browser non supporta WebGL2, che serve per disegnare il borgo.<br>Prova con una versione recente di Chrome, Edge o Firefox.</div>
@@ -1848,6 +1882,10 @@
     lastCouncil: -999,
     noIdeaLog: {},
     chron: [],
+    // vita del comune: Libro delle Carte, voci dei paesani, elezioni del sindaco, traiettoria
+    carte: [], carteN: 0, voci: [], elezioni: [], traiett: [],
+    marigoProgram: null, marigoStart: null, marigoEval: null, votoRecente: null,
+    indice: null, traiettLivello: null,
   };
   const has = (id) => !!world.built[id];
 
@@ -2765,8 +2803,8 @@
   const EV_CATS = {
     nascita: '👶 Nascita', morte: '✝ Morte', nozze: '💍 Nozze', crescita: '🎓 Maggiore età', arrivo: '🧳 Arrivo',
     successione: '🔑 Successione', scoperta: '💡 Scoperta', errore: '⚠ Errore', insegnamento: '🗣 Insegnamento',
-    oblio: '🌫 Oblio', marigo: '🎖 Marigo', pace: '🤝 Pace', rissa: '🗡 Rissa', bando: '⛓ Bando e Podestà', invenzione: '💡 Invenzione', superstizione: '🔮 Superstizione', storpiata: '🗣 Regola storpiata', rancore: '😠 Rancore', epidemia: '☠ Epidemia', carestia: '🌾 Carestia', piena: '🌊 Piena', novita: '🌽 Novità', preghiera: '📿 Preghiera', pregiudizio: '🚫 Pregiudizio', permesso: '📜 Licenza', tasse: '💰 Tasse', legna: '🪵 Legna', vicinia: '⚖ Vicinia', cantiere: '⚒ Cantiere', opera: '🏛 Opera', fede: '🙏 Fede',
-    coprifuoco: '🌙 Coprifuoco', bisogno: '📉 Bisogno', meteo: '☁ Meteo', stagione: '🍂 Stagione', cronaca: '📜 Cronaca',
+    oblio: '🌫 Oblio', marigo: '🎖 Sindaco', pace: '🤝 Pace', rissa: '🗡 Rissa', bando: '⛓ Bando e Podestà', invenzione: '💡 Invenzione', superstizione: '🔮 Superstizione', storpiata: '🗣 Regola storpiata', rancore: '😠 Rancore', epidemia: '☠ Epidemia', carestia: '🌾 Carestia', piena: '🌊 Piena', novita: '🌽 Novità', preghiera: '📿 Preghiera', pregiudizio: '🚫 Pregiudizio', permesso: '📜 Licenza', tasse: '💰 Tasse', legna: '🪵 Legna', vicinia: '⚖ Vicinia', cantiere: '⚒ Cantiere', opera: '🏛 Opera', fede: '🙏 Fede',
+    coprifuoco: '🌙 Coprifuoco', bisogno: '📉 Bisogno', meteo: '☁ Meteo', stagione: '🍂 Stagione', carta: '📜 Carta del borgo', traiettoria: '🧭 Traiettoria', cronaca: '📜 Cronaca',
   };
   function catOfChron(t) {
     if (/^Nacque/.test(t)) return 'nascita';
@@ -2780,8 +2818,10 @@
     if (/^Si inaugur/.test(t)) return 'opera';
     if (/carta di pace/.test(t)) return 'pace';
     if (/^Rissa/.test(t)) return 'rissa';
+    if (/Libro delle Carte|«Carta|«Ordine|«Bando|«Carta del|[Ll]a «.*» \(carta n\./.test(t)) return 'carta';
+    if (/indice di rinascita|scivolò in|si lasciò alle spalle/.test(t)) return 'traiettoria';
     if (/al bando|tornò nel borgo|condannò/.test(t)) return 'bando';
-    if (/elessero marigo/.test(t)) return 'marigo';
+    if (/elessero (marigo|sindaco)|elesse (marigo|sindaco)|eletto sindaco|sindaco uscente|Bilancio del sindaco/.test(t)) return 'marigo';
     if (/inventò|convinse la comunità/.test(t)) return 'invenzione';
     if (/cometa|amulet|malocchio/.test(t)) return 'superstizione';
     if (/peste|lazzaretto|sanità/i.test(t)) return 'epidemia';
@@ -2843,14 +2883,17 @@
     eventsDaily();
     mindDaily();
     justiceDaily();
+    carteDaily();
     const adults = villagers.filter(v => v.age >= 15);
     const kn = {};
     for (const id of KNOW_IDS) kn[id] = 0;
     let lsum = 0;
     for (const v of villagers) { lsum += v.lessons.length; for (const l of v.lessons) kn[l.id]++; }
     const r1 = (x) => Math.round(x * 10) / 10;
+    const indice = aggiornaTraiettoria();
     world.hist.push({
-      d: dayCount, pop: villagers.length, kids: villagers.filter(v => v.kind === 'child').length,
+      d: dayCount, indice: r1(indice), carte: (world.carte || []).filter(c => c.stato === 'attiva').length,
+      pop: villagers.length, kids: villagers.filter(v => v.kind === 'child').length,
       nati: world.births, morti: world.deaths,
       fede: r1(adults.length ? adults.reduce((a, v) => a + v.faith, 0) / adults.length * 100 : 0),
       lez: r1(villagers.length ? lsum / villagers.length : 0),
@@ -3287,7 +3330,25 @@
       if (v.role === 'Speziale') return '«La cometa? La osservo ogni notte e annoto come si sposta. È un corpo del cielo, non un messaggio: vedremo, ma io non credo che porti sventure.»';
       if (v.sup && v.sup.cometa > 0.5) return '«Avete visto la cometa? È un segno: verranno sventure, carestia o peste. Bisogna pregare!»';
     }
-    if (v.id === world.marigoId && Math.floor(currentHour * 2) % 3 === 0) return '«Quest’anno sono io il marigo: tengo i conti del comune e, se litigate, venite da me prima che dal notaio.»';
+    if (v.id === world.marigoId && Math.floor(currentHour * 2) % 3 === 0) {
+      const pr = world.marigoProgram ? PROGRAMMI[world.marigoProgram] : null;
+      return pr ? `«Quest’anno sono io il sindaco, eletto da tutti gli abitanti: tengo i conti del comune, metto pace nelle liti e rispondo del programma «${pr.nome}»: ${pr.frase}.»`
+        : '«Quest’anno sono io il sindaco: tengo i conti del comune e, se litigate, venite da me prima che dal notaio.»';
+    }
+    if (world.votoRecente && dayCount - world.votoRecente.day <= 14 && Math.floor(currentHour * 2) % 3 === 2) {
+      const M = people.get(world.votoRecente.winnerId);
+      if (M && M.alive && M !== v && world.marigoProgram && PROGRAMMI[world.marigoProgram]) {
+        const pr = PROGRAMMI[world.marigoProgram];
+        const fid = (v.traits && v.traits.prud > 0.6) ? 'A fine mandato tireremo le somme.' : 'Speriamo che mantenga la parola.';
+        return `«Alle elezioni ho votato anche io e ha vinto ${M.name}: il suo programma è «${pr.nome}». ${fid}»`;
+      }
+    }
+    { const cartaV = (world.carte || []).find(c => c.stato === 'attiva' && (c.signers.includes(v.id) || c.proposerId === v.id));
+      if (cartaV && Math.floor(currentHour * 2) % 4 === 1) {
+        return v.id === cartaV.proposerId
+          ? `«La «${cartaV.titolo}» l’ho proposta io: chi l’ha firmata si obbliga a ${cartaV.obbligo}. Alvise lo Scrivano l’ha messa nel Libro delle Carte.»`
+          : `«Ho firmato la «${cartaV.titolo}»: bisogna ${cartaV.obbligo}. Chi non la rispetta paga la multa.»`;
+      } }
     if (v.exiledSpouse && Math.floor(currentHour * 2) % 3 === 2) { const e = people.get(v.exiledSpouse); if (e && e.banished) return `«${e.name} è al bando, lontano dal territorio di Vicenza. Conto gli anni che mancano al suo ritorno.»`; }
     {
       let enemy = null, worst = -0.6;
@@ -3334,7 +3395,7 @@
     const v = selectedVillager;
     cardEl.classList.remove('building');
     document.getElementById('cc-name').textContent = `${v.name} ${v.cognome || ''}`;
-    const taskTxt = (v.task === 'worker' ? ' · al cantiere' : v.task === 'capo' ? ' · capomastro' : '') + (v.id === world.marigoId ? ' · marigo del comune' : '');
+    const taskTxt = (v.task === 'worker' ? ' · al cantiere' : v.task === 'capo' ? ' · capomastro' : '') + (v.id === world.marigoId ? ' · sindaco del comune' : '');
     document.getElementById('cc-role').textContent = `— ${v.role}, ${Math.floor(v.age)} anni (${v.visible ? v.place : 'In casa al riparo'}${taskTxt})`;
     const speech = v.visible
       ? speakOf(v)
@@ -3350,9 +3411,11 @@
     document.getElementById('b-faith').style.width = `${fa}%`;
     document.getElementById('m-lessons').textContent = `${v.mistakes} err / ${v.lessons.length} reg`;
     document.getElementById('b-lessons').style.width = `${Math.min(100, v.lessons.length * 20)}%`;
-    const memHtml = v.lessons.length === 0
+    let memHtml = v.lessons.length === 0
       ? `<strong>Memoria Esperienziale:</strong> Nessun errore ancora commesso. <i>(${v.lastThought})</i>`
       : `<strong>Regole Apprese (${v.lessons.length}):</strong> ` + v.lessons.map(l => `• ${l.title} <i>[${l.source}]</i>`).join(' · ');
+    const vociV = (world.voci || []).filter(x => x.a === v.id || x.b === v.id).slice(-3).reverse();
+    if (vociV.length) memHtml += `<div style="margin-top:6px"><strong>Ultime voci scambiate:</strong> ` + vociV.map(x => `<i>«${esc(x.text.replace(/^«|»$/g, ''))}»</i> (${x.a === v.id ? 'a ' + esc(x.bn) : 'da ' + esc(x.an)})`).join(' · ') + '</div>';
     document.getElementById('cc-memory').innerHTML = memHtml;
     cardEl.classList.add('visible');
   }
@@ -3616,6 +3679,8 @@
     let inc = workers * 0.06 + (has('gualchiera') ? 0.5 : 0) + (has('mulino') ? 0.3 : 0) + (has('granaio') ? 0.2 : 0);
     if (seasonW.autunno > 0.5) inc += has('roggia') ? 1.5 : 0.8;      // vendemmia
     world.cassa += inc; world.incomeTot += inc;
+    const sb = sindacoBonus();
+    if (sb > 0) { world.cassa += sb; world.incomeTot += sb; }
     const d = calDate(dayCount), prev = calDate(dayCount - 1);
     const sm = new Date(d.getFullYear(), 10, 11);
     if (prev < sm && d >= sm) {
@@ -3738,7 +3803,9 @@
   }
   const resLine = document.getElementById('res-line');
   function updateResLine() {
-    const t = `💰 ${Math.round(world.cassa)} ducati · 🪵 ${Math.floor(world.legna)} carri di legna · 🌲 ${standingTrees()}/${TREES.length} alberi · 🏠 ${dwellings()} case per ${villagers.length} abitanti${world.permitReq ? ' · 📜 supplica in corso' : ''}`;
+    const M = people.get(world.marigoId);
+    const idx = Math.round(world.indice != null ? world.indice : computeIndice());
+    const t = `💰 ${Math.round(world.cassa)} ducati · 🪵 ${Math.floor(world.legna)} carri di legna · 🌲 ${standingTrees()}/${TREES.length} alberi · 🏠 ${dwellings()} case per ${villagers.length} abitanti · 🎖 ${M && M.alive ? M.name : 'senza sindaco'} · 🧭 ${idx}/100${world.permitReq ? ' · 📜 supplica in corso' : ''}`;
     if (resLine.textContent !== t) resLine.textContent = t;
   }
 
@@ -4079,21 +4146,49 @@
 
   // ======================================================================
   //  Liti e giustizia come nella Terraferma veneziana del Cinquecento:
-  //  il marigo (capo del comune) eletto ogni anno, il parroco paciere a Pasqua,
+  //  il sindaco (capo del comune) eletto ogni anno da tutti gli adulti, il parroco paciere a Pasqua,
   //  la carta di pace dal notaio, il Podestà di Vicenza con multe e bando
   // ======================================================================
   world.justice = { mediated: 0, priest: 0, brawls: 0, peaces: 0, broken: 0, fines: 0, bans: 0 };
   world.peaces = []; world.exiles = []; world.marigoId = null; world.marigoYear = null;
   function electMarigo(yr) {
-    // nel Cinquecento potevano essere eletti solo i capifamiglia maschi
-    const cand = villagers.filter(v => v.sex === 'M' && v.age >= 25 && v.age <= 68 && v.kind !== 'priest' && v.kind !== 'child');
-    if (!cand.length) return;
-    const score = (v) => (v.rep ?? 0.5) + 0.15 * (v.traits ? v.traits.prud : 0.5) - 0.2 * (v.traits ? v.traits.test : 0.5) + rng() * 0.15;
-    let best = cand[0], bs = -1e9;
-    for (const v of cand) { const sc = score(v); if (sc > bs) { bs = sc; best = v; } }
-    const again = world.marigoId === best.id;
-    world.marigoId = best.id; world.marigoYear = yr;
-    chronicle(`Per l’anno ${yr} i capifamiglia elessero marigo ${best.name} ${best.cognome}, ${lc(best.role)}${again ? ', confermato per un altro anno' : ''}: a lui toccava tenere i conti del comune e mettere pace nelle liti.`);
+    // Elezione del sindaco: votano tutti gli abitanti maggiorenni del borgo, non più solo i capifamiglia.
+    // Ogni candidato porta un programma (il bisogno che sente più urgente); il voto pesa fiducia, carattere,
+    // relazioni, pregiudizio, fede e programma. Il mandato dura un anno e alla fine si tira il bilancio.
+    const uscente = people.get(world.marigoId);
+    if (uscente && uscente.alive && world.marigoYear && world.marigoYear < yr && world.marigoStart) valutaSindaco(uscente, yr);
+    const cands = candidatiSindaco();
+    if (!cands.length) return;
+    const programs = cands.map(v => ({ v, key: v === uscente && world.marigoProgram ? world.marigoProgram : programPer(v), votes: 0, byF: {} }));
+    const elettori = villagers.filter(v => v.age >= 18 && v.kind !== 'child');
+    for (const v of elettori) {
+      let best = null, bs = -1e9;
+      for (const c of programs) {
+        const sc = votoPerElettore(v, c.v, c.key) + (c.v === v ? 2 : 0);
+        if (sc > bs) { bs = sc; best = c; }
+      }
+      best.votes++;
+      const f = factionOf(v) || 'indecisi';
+      best.byF[f] = (best.byF[f] || 0) + 1;
+    }
+    programs.sort((a, b) => (b.votes - a.votes) || ((b.v.rep ?? 0.5) - (a.v.rep ?? 0.5)));
+    const win = programs[0];
+    const again = world.marigoId === win.v.id;
+    world.marigoId = win.v.id; world.marigoYear = yr; world.marigoProgram = win.key;
+    const prog = PROGRAMMI[win.key] || { nome: win.key, frase: '' };
+    const top = bisognoPiuUrgente();
+    world.marigoStart = { day: dayCount, yr, need: need[win.key] ?? 0, topNeed: top, topVal: need[top] ?? 0, cassa: world.cassa, pop: villagers.length };
+    world.marigoEval = null;
+    const rec = {
+      yr, day: dayCount, winnerId: win.v.id, winner: `${win.v.name} ${win.v.cognome}`, role: win.v.role,
+      programKey: win.key, program: prog.nome, frase: prog.frase, votes: win.votes, total: elettori.length, again,
+      candidates: programs.map(c => ({ id: c.v.id, name: `${c.v.name} ${c.v.cognome}`, role: c.v.role, programKey: c.key, program: (PROGRAMMI[c.key] || {}).nome || c.key, votes: c.votes, byF: c.byF })),
+    };
+    world.elezioni.push(rec); if (world.elezioni.length > 40) world.elezioni.shift();
+    world.votoRecente = { yr, day: dayCount, winnerId: win.v.id, winner: win.v.name, winnerVotes: win.votes, total: elettori.length };
+    const classifica = programs.map(c => `${c.v.name} ${c.votes}`).join(', ');
+    chronicle(`Per l’anno ${yr} tutti gli abitanti maggiorenni del borgo (${elettori.length} elettori) elessero sindaco ${win.v.name} ${win.v.cognome}, ${lc(win.v.role)}${again ? ', confermato per un altro anno' : ''}, con ${win.votes} voti su ${elettori.length} (${classifica}). Il suo programma: «${prog.nome}» — ${prog.frase}. A lui toccava tenere i conti del comune, mettere pace nelle liti e rispondere del programma davanti a tutti.`);
+    pushBrainLog(`🎖 <b>${win.v.name} ${win.v.cognome}</b> eletto sindaco da tutti: ${prog.nome} (${win.votes}/${elettori.length} voti)`, 'build');
   }
   function makePeace(a, b, by) { addRel(a, b, by); addRel(b, a, by); }
   function setRel(a, b, x) { addRel(a, b, x - relOf(a, b)); }
@@ -4110,7 +4205,7 @@
     J.peaces++;
     setRel(a, b, -0.1); setRel(b, a, -0.1);
     const M = people.get(world.marigoId);
-    chronicle(`${M && M.alive ? `Il marigo ${M.name}` : 'Il parroco'} li portò dal notaio: davanti a due testimoni ${a.name} ${ed(b.name)} ${b.name} firmarono una carta di pace, con la pena di 25 ducati per chi l’avesse rotta. Ognuna delle due famiglie pagò 3 ducati al notaio.`);
+    chronicle(`${M && M.alive ? `Il sindaco ${M.name}` : 'Il parroco'} li portò dal notaio: davanti a due testimoni ${a.name} ${ed(b.name)} ${b.name} firmarono una carta di pace, con la pena di 25 ducati per chi l’avesse rotta. Ognuna delle due famiglie pagò 3 ducati al notaio.`);
   }
   function podesta(a, b) {
     const J = world.justice;
@@ -4185,7 +4280,7 @@
       }
       if (worst > -0.6 && marigo && marigo !== a && marigo !== b && rng() < 0.3 * (1 - stubborn) * (0.5 + (marigo.rep ?? 0.5))) {
         makePeace(a, b, 0.35); J.mediated++;
-        logEvent('pace', `Il marigo ${marigo.name} mise pace tra ${a.name} ${ed(b.name)} ${b.name}.`);
+        logEvent('pace', `Il sindaco ${marigo.name} mise pace tra ${a.name} ${ed(b.name)} ${b.name}.`);
         continue;
       }
       if (worst <= -0.6 && rng() < 0.15) brawl(a, b);
@@ -4756,7 +4851,9 @@
         events: world.events.slice(-1500), evN: world.evN, evCount: world.evCount,
         eco: { cassa: world.cassa, legna: world.legna, permits: world.permits, permitReq: world.permitReq, permitRetry: world.permitRetry,
           incomeTot: world.incomeTot, taxTot: world.taxTot, cutTot: world.cutTot, boughtTot: world.boughtTot, borgoNuovo: world.borgoNuovo,
-          ev: { justice: world.justice, peaces: world.peaces, marigoId: world.marigoId, marigoYear: world.marigoYear, comet: world.comet || null, c2Start: world.c2Start ?? null, ponente: !!world.ponente, plagueDeadTot: world.plagueDeadTot || 0, recovery: world.recovery || null, plague: world.plague, cityPlague: world.cityPlague, maize: world.maize, maizeTrial: world.maizeTrial, happened: world.happened, floodDay: world.floodDay },
+          ev: { justice: world.justice, peaces: world.peaces, marigoId: world.marigoId, marigoYear: world.marigoYear, comet: world.comet || null, c2Start: world.c2Start ?? null, ponente: !!world.ponente, plagueDeadTot: world.plagueDeadTot || 0, recovery: world.recovery || null, plague: world.plague, cityPlague: world.cityPlague, maize: world.maize, maizeTrial: world.maizeTrial, happened: world.happened, floodDay: world.floodDay,
+            marigoProgram: world.marigoProgram || null, marigoStart: world.marigoStart || null, marigoEval: world.marigoEval || null, votoRecente: world.votoRecente || null,
+            elezioni: (world.elezioni || []).slice(-40), carte: (world.carte || []).slice(), carteN: world.carteN || 0, voci: (world.voci || []).slice(), traiett: (world.traiett || []).slice(-400) },
           prayStats: world.prayStats, prayers: world.prayers, ctrl: world.ctrl, massLast: world.massLast,
           trees: TREES.map(t => [t.state === 'stump' ? 1 : 0, Math.round(t.regrowAt)]) },
         project: p ? { id: p.id, progress: p.progress, proposer: p.proposer.id, withFilter: p.withFilter, stage: p.stage } : null,
@@ -4798,6 +4895,11 @@
         if (e.prayStats) world.prayStats = e.prayStats;
         if (e.ev && e.ev.justice) Object.assign(world, { justice: e.ev.justice, peaces: e.ev.peaces || [], marigoId: e.ev.marigoId ?? null, marigoYear: e.ev.marigoYear ?? null });
         if (e.ev) Object.assign(world, { comet: e.ev.comet || null, c2Start: e.ev.c2Start ?? undefined, plagueDeadTot: e.ev.plagueDeadTot || 0, recovery: e.ev.recovery || null, plague: e.ev.plague || null, cityPlague: e.ev.cityPlague || null, maize: !!e.ev.maize, maizeTrial: e.ev.maizeTrial || null, happened: e.ev.happened || {}, floodDay: e.ev.floodDay || null });
+        if (e.ev) Object.assign(world, {
+          marigoProgram: e.ev.marigoProgram || null, marigoStart: e.ev.marigoStart || null, marigoEval: e.ev.marigoEval || null, votoRecente: e.ev.votoRecente || null,
+          elezioni: e.ev.elezioni || [], carte: e.ev.carte || [], carteN: e.ev.carteN || 0, voci: e.ev.voci || [], traiett: e.ev.traiett || [],
+        });
+        world.indice = null; world.traiettLivello = null;
         world.prayers = e.prayers || []; world.ctrl = e.ctrl || []; world.massLast = e.massLast || 0;
         (e.trees || []).forEach((t, i) => { if (TREES[i]) { TREES[i].state = t[0] ? 'stump' : 'tree'; TREES[i].regrowAt = t[1]; } });
       }
@@ -5115,7 +5217,7 @@
         let skill = 0;
         for (const v of villagers) if (v.task === 'worker') skill += 1 + (v.learnedSet.has('masonry') ? 0.6 : 0) + (v.learnedSet.has('carpentry') ? 0.4 : 0);
         if (p.proposer.task === 'capo') skill += 0.5;
-        p.progress = Math.min(1, p.progress + scaledDt * skill / b.work);
+        p.progress = Math.min(1, p.progress + scaledDt * skill / b.work * (world.marigoProgram === b.need ? 1.08 : 1));   // il sindaco spinge sul cantiere del proprio programma
         p.hammerT += dt;
         if (p.hammerT > 0.42) { p.hammerT = 0; hammer(); }
       }
@@ -5335,6 +5437,7 @@
         if (Math.abs(villagers[i].y - villagers[j].y) < 0.2 && Math.hypot(villagers[i].x - villagers[j].x, villagers[i].z - villagers[j].z) < 1.35) {
           contact(villagers[i], villagers[j], scaledDt);
           mindContact(villagers[i], villagers[j], scaledDt);
+          maybeVoice(villagers[i], villagers[j], scaledDt);
           shareLessonBetween(villagers[i], villagers[j], simClock);
           shareLessonBetween(villagers[j], villagers[i], simClock);
         }
@@ -5493,12 +5596,13 @@
   const secBorgo = document.getElementById('obs-borgo');
   const secPersone = document.getElementById('obs-persone');
   const secSapere = document.getElementById('obs-sapere');
+  const secComune = document.getElementById('obs-comune');
   // palette categoriale scura validata (ordine fisso, mai ciclato)
   const OBS_COLS = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#0ca30c', '#9085e9', '#e66767'];
   const MESI_B = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
   let obsOpen = false, obsTab = 'borgo', obsPerson = null, obsShowDead = false, obsQuery = '', obsT = 0;
   const obsSort = { key: 'age', dir: -1 };
-  const built = { borgo: false, persone: false, sapere: false, registro: false };
+  const built = { borgo: false, persone: false, sapere: false, comune: false, registro: false };
 
   const fmtDay = (d) => { const t = calDate(d); return `${MESI_B[t.getMonth()]} ${t.getFullYear()}`; };
   const fmtNum = (v) => Math.abs(v) >= 100 ? String(Math.round(v)) : Math.abs(v) >= 10 ? String(Math.round(v * 10) / 10) : String(Math.round(v * 100) / 100);
@@ -5698,11 +5802,13 @@
     { k: 'nati', label: 'nati dall’inizio' }, { k: 'morti', label: 'morti dall’inizio' }, { k: 'coppie', label: 'coppie sposate' },
     { k: 'cassa', label: 'ducati in cassa' }, { k: 'legna', label: 'carri di legna' }, { k: 'casetot', label: 'case' },
     { k: 'opere', label: 'opere costruite' }, { k: 'noti', label: 'regole conosciute' },
+    { k: 'indice', label: 'indice di rinascita' }, { k: 'carte', label: 'carte attive' },
   ];
   function buildBorgo() {
     secBorgo.innerHTML = `<p class="intro">Un campione per ogni giorno simulato (ogni giorno sono 15 giorni di calendario). Passa il mouse sui grafici per leggere i valori. Regola della simulazione: il colore della pelle non cambia salute, mestiere, sapere, forza né figli; cambia solo l’aspetto e il pregiudizio degli altri, che l’esperienza smentisce.</p>
       <div class="tiles">${TILES.map(t => `<div class="tile"><b data-k="${t.k}">–</b><span>${t.label}</span></div>`).join('')}</div>
       <div class="vgrid">
+        ${cardHtml('ob-indice', 'Indice di rinascita', '0 = disastro · 50 = faticosa stagnazione · 100 = borgo che rifiorisce: bisogni, cassa, popolazione, opere, sapere, carte rispettate e sindaco', 'tall')}
         ${cardHtml('ob-pop', 'Popolazione', 'abitanti vivi, e quanti di loro sono bambini')}
         ${cardHtml('ob-pyr', 'Piramide delle età', 'oggi, per decenni di età', 'tall')}
         ${cardHtml('ob-vita', 'Nascite e morti', 'totale dall’inizio della cronaca')}
@@ -5718,7 +5824,7 @@
         ${cardHtml('ob-pelle', 'Abitanti per colore della pelle', 'nella simulazione il colore non cambia nessuna capacità')}
         ${cardHtml('ob-sup', 'Superstizioni', 'quanto ci crede in media il borgo: si diffondono coi pettegolezzi, i fatti le smentiscono')}
         ${cardHtml('ob-faz', 'Fazioni in vicinia', 'devoti (molta fede), pratici (poca fede o molta curiosità), prudenti')}
-        ${cardHtml('ob-giust', 'Liti e giustizia', 'totale dall’inizio: paci del marigo e del parroco, risse, carte di pace dal notaio, condanne del Podestà')}
+        ${cardHtml('ob-giust', 'Liti e giustizia', 'totale dall’inizio: paci del sindaco e del parroco, risse, carte di pace dal notaio, condanne del Podestà')}
         ${cardHtml('ob-storp', 'Regole storpiate in giro', 'regole passate di bocca in bocca e arrivate sbagliate')}
         ${cardHtml('ob-malati', 'Malati di peste', 'a letto o nel lazzaretto; il contagio passa in casa e tra i vicini')}
         ${cardHtml('ob-messa', 'Fedeli alla messa del mattino', 'quanti entrano in chiesa ogni giorno')}
@@ -5739,10 +5845,17 @@
       opere: Object.keys(world.built).filter(id => !BUILDINGS[id].faith).length,
       cassa: Math.round(world.cassa), legna: Math.floor(world.legna), casetot: dwellings(),
       noti: `${KNOW_IDS.filter(id => villagers.some(v => v.learnedSet.has(id))).length}/${KNOW_IDS.length}`,
+      indice: Math.round(world.indice != null ? world.indice : computeIndice()),
+      carte: (world.carte || []).filter(c => c.stato === 'attiva').length,
     };
     secBorgo.querySelectorAll('[data-k]').forEach(el => { el.textContent = tv[el.dataset.k]; });
     const ser = (key) => H.map(h => [h.d, h[key]]);
     const $ = (id) => document.getElementById(id);
+    {
+      let pts = H.filter(h => h.indice != null).map(h => [h.d, h.indice]);
+      if (!pts.length) pts = [[dayCount, world.indice != null ? world.indice : computeIndice()]];
+      lineChart($('ob-indice'), { series: [{ name: 'Indice di rinascita', col: OBS_COLS[2], pts }], yMin: 0, yMax: 100, yFmt: fmtInt });
+    }
     lineChart($('ob-pop'), { series: [{ name: 'Abitanti', col: OBS_COLS[0], pts: ser('pop') }, { name: 'Bambini', col: OBS_COLS[1], pts: ser('kids') }], yFmt: fmtInt });
     pyramid($('ob-pyr'));
     lineChart($('ob-vita'), { series: [{ name: 'Nati', col: OBS_COLS[0], pts: ser('nati') }, { name: 'Morti', col: OBS_COLS[1], pts: ser('morti') }], yFmt: fmtInt });
@@ -5761,7 +5874,7 @@
     lineChart($('ob-preg'), { series: [{ name: 'Pregiudizio', col: OBS_COLS[0], pts: H.filter(h => h.preg != null).map(h => [h.d, h.preg]) }], yMax: 100, yFmt: fmtPct });
     lineChart($('ob-sup'), { series: [{ name: 'Aria cattiva', col: OBS_COLS[0], pts: H.filter(h => h.sA != null).map(h => [h.d, h.sA]) }, { name: 'Comete', col: OBS_COLS[1], pts: H.filter(h => h.sC != null).map(h => [h.d, h.sC]) }, { name: 'Malocchio', col: OBS_COLS[2], pts: H.filter(h => h.sM != null).map(h => [h.d, h.sM]) }], yMax: 100, yFmt: fmtPct });
     lineChart($('ob-faz'), { series: [{ name: 'Devoti', col: OBS_COLS[0], pts: H.filter(h => h.fD != null).map(h => [h.d, h.fD]) }, { name: 'Pratici', col: OBS_COLS[1], pts: H.filter(h => h.fP != null).map(h => [h.d, h.fP]) }, { name: 'Prudenti', col: OBS_COLS[2], pts: H.filter(h => h.fR != null).map(h => [h.d, h.fR]) }], yFmt: fmtInt });
-    lineChart($('ob-giust'), { series: [{ name: 'Paci (marigo e parroco)', col: OBS_COLS[0], pts: H.filter(h => h.jPace != null).map(h => [h.d, h.jPace]) }, { name: 'Risse', col: OBS_COLS[1], pts: H.filter(h => h.jRisse != null).map(h => [h.d, h.jRisse]) }, { name: 'Carte di pace', col: OBS_COLS[2], pts: H.filter(h => h.jCarte != null).map(h => [h.d, h.jCarte]) }, { name: 'Condanne del Podestà', col: OBS_COLS[3], pts: H.filter(h => h.jPod != null).map(h => [h.d, h.jPod]) }], yFmt: fmtInt });
+    lineChart($('ob-giust'), { series: [{ name: 'Paci (sindaco e parroco)', col: OBS_COLS[0], pts: H.filter(h => h.jPace != null).map(h => [h.d, h.jPace]) }, { name: 'Risse', col: OBS_COLS[1], pts: H.filter(h => h.jRisse != null).map(h => [h.d, h.jRisse]) }, { name: 'Carte di pace', col: OBS_COLS[2], pts: H.filter(h => h.jCarte != null).map(h => [h.d, h.jCarte]) }, { name: 'Condanne del Podestà', col: OBS_COLS[3], pts: H.filter(h => h.jPod != null).map(h => [h.d, h.jPod]) }], yFmt: fmtInt });
     lineChart($('ob-storp'), { series: [{ name: 'Regole storpiate', col: OBS_COLS[0], pts: H.filter(h => h.storp != null).map(h => [h.d, h.storp]) }], yFmt: fmtInt });
     lineChart($('ob-malati'), { series: [{ name: 'Malati', col: OBS_COLS[0], pts: H.filter(h => h.malati != null).map(h => [h.d, h.malati]) }], yFmt: fmtInt });
     lineChart($('ob-messa'), { series: [{ name: 'Fedeli', col: OBS_COLS[0], pts: H.filter(h => h.messa != null).map(h => [h.d, h.messa]) }], yFmt: fmtInt });
@@ -6177,11 +6290,12 @@
 
   function renderObs(full) {
     obsEl.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === obsTab));
-    for (const [k, el] of [['borgo', secBorgo], ['persone', secPersone], ['sapere', secSapere], ['registro', secRegistro]]) el.classList.toggle('on', k === obsTab);
+    for (const [k, el] of [['borgo', secBorgo], ['persone', secPersone], ['sapere', secSapere], ['comune', secComune], ['registro', secRegistro]]) el.classList.toggle('on', k === obsTab);
     document.getElementById('obs-date').textContent = `${dataCronaca()} · ${seasonName} · ${villagers.length} abitanti`;
     if (obsTab === 'borgo') renderBorgo();
     else if (obsTab === 'persone') renderPersone(full);
     else if (obsTab === 'sapere') renderSapere();
+    else if (obsTab === 'comune') renderComune();
     else renderRegistro();
   }
   function openObs(tab) {
@@ -6203,6 +6317,7 @@
     if (obsT >= 1) { obsT = 0; renderObs(false); }
   }
   document.getElementById('btn-obs').addEventListener('click', () => openObs());
+  document.getElementById('btn-comune').addEventListener('click', () => openObs('comune'));
   document.getElementById('btn-reg').addEventListener('click', () => openObs('registro'));
   document.getElementById('obs-close').addEventListener('click', closeObs);
   document.getElementById('btn-obs-person').addEventListener('click', () => { if (selectedVillager) { obsPerson = selectedVillager.id; openObs('persone'); } });
@@ -6211,6 +6326,520 @@
   obsEl.addEventListener('keyup', (e) => e.stopPropagation());
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && obsOpen) closeObs(); });
   window.addEventListener('resize', () => { if (obsOpen) renderObs(false); });
+
+  // ======================================================================
+  //  Vita del comune: sindaco eletto da tutti, Libro delle Carte, voci dei
+  //  paesani e indice di rinascita (miglioramento o disastro del borgo)
+  // ======================================================================
+  const PROGRAMMI = {
+    acqua:     { nome: 'Acqua per tutti',       frase: 'rògge, cisterne e pozzi ben tenuti' },
+    riparo:    { nome: 'Tetti e argini saldi',  frase: 'case asciutte e argini lungo il torrente' },
+    sicurezza: { nome: 'Vie sicure',            frase: 'lanterne, mura e buon vicinato' },
+    cibo:      { nome: 'Pane per il borgo',     frase: 'granaio pieno e raccolti migliori' },
+    salute:    { nome: 'Salute e pulizia',      frase: 'acqua filtrata, erbe e lazzaretto' },
+    case:      { nome: 'Case per le famiglie',  frase: 'borghi nuovi e un tetto per tutti' },
+  };
+  const REGOLA_BISOGNO = {
+    rain_collect: 'acqua', rain_shelter: 'riparo', well_ration: 'acqua', vine_drought: 'acqua', sand_filter: 'salute',
+    granary: 'cibo', maize: 'cibo', irrig_maize: 'cibo', herbs: 'salute', quarantine: 'salute', health_pass: 'salute', distill: 'salute',
+    iron_lantern: 'sicurezza', curfew_gate: 'sicurezza', levee: 'riparo', masonry: 'riparo', carpentry: 'riparo',
+    coppice: 'riparo', kiln: 'riparo', mill: 'cibo', fulling: 'cibo', ox_rest: 'cibo',
+  };
+  const CARTA_TEMPLATES = {
+    curfew_gate:   { titolo: 'Ordine del coprifuoco', obbligo: 'rientrare dentro le mura prima dell’Ave Maria' },
+    rain_shelter:  { titolo: 'Bando del riparo', obbligo: 'rientrare sotto i portici alle prime gocce' },
+    ox_rest:       { titolo: 'Carta del riposo dei buoi', obbligo: 'far riposare i buoi nelle ore più calde' },
+    well_ration:   { titolo: 'Carta del pozzo', obbligo: 'attingere dal pozzo a misura, senza sprecarne un secchio' },
+    rain_collect:  { titolo: 'Carta della cisterna', obbligo: 'raccogliere la pioggia in cisterne coperte' },
+    vine_drought:  { titolo: 'Carta della roggia', obbligo: 'portare l’acqua del torrente fino ai vigneti' },
+    granary:       { titolo: 'Carta del granaio', obbligo: 'riporre il grano comune nel granaio aerato' },
+    herbs:         { titolo: 'Carta dei semplici', obbligo: 'coltivare e conservare le erbe medicinali' },
+    iron_lantern:  { titolo: 'Carta delle lanterne', obbligo: 'tenere accese le lanterne di ferro alla porta e in piazza' },
+    mill:          { titolo: 'Carta del mulino', obbligo: 'macinare il grano al mulino della roggia' },
+    sand_filter:   { titolo: 'Carta del filtro', obbligo: 'filtrare l’acqua della cisterna con la sabbia' },
+    masonry:       { titolo: 'Carta dei muratori', obbligo: 'squadrare le pietre secondo la regola dei mastri' },
+    carpentry:     { titolo: 'Carta dei carpentieri', obbligo: 'armare ponteggi e capriate a regola d’arte' },
+    coppice:       { titolo: 'Carta del bosco', obbligo: 'tagliare il bosco a turno, lasciando i polloni' },
+    quarantine:    { titolo: 'Carta del lazzaretto', obbligo: 'isolare i malati di peste nel lazzaretto' },
+    health_pass:   { titolo: 'Carta della sanità', obbligo: 'chiudere la porta a chi viene da luoghi appestati' },
+    levee:         { titolo: 'Carta degli argini', obbligo: 'tenere in ordine gli argini lungo il torrente' },
+    maize:         { titolo: 'Carta del sorgo turco', obbligo: 'seminare il mais nei campi del comune' },
+    fulling:       { titolo: 'Carta della gualchiera', obbligo: 'battere i panni alla ruota della roggia' },
+    kiln:          { titolo: 'Carta della fornace', obbligo: 'cuocere mattoni e coppi con la legna del ceduo' },
+    irrig_maize:   { titolo: 'Carta dell’irrigazione', obbligo: 'irrigare il mais con l’acqua della roggia' },
+    distill:       { titolo: 'Carta della distillazione', obbligo: 'distillare le erbe in acqua pulita' },
+    no_prejudice:  { titolo: 'Carta del buon vicinato', obbligo: 'giudicare tutti per ciò che sanno e fanno, non per il colore della pelle' },
+    faith_limit:   { titolo: 'Carta del lavoro e della fede', obbligo: 'pregare sì, ma mettere anche le mani al lavoro' },
+  };
+  const CARTE_ATTIVE_MAX = 6;
+  const cartaTitolo = (ruleId) => CARTA_TEMPLATES[ruleId] || { titolo: `Carta: ${LESSONS[ruleId] || ruleId}`, obbligo: lc(LESSONS[ruleId] || ruleId) };
+  const cartaAttiva = (ruleId) => (world.carte || []).find(c => c.rule === ruleId && c.stato === 'attiva');
+
+  function bisognoPiuUrgente() {
+    let best = NEEDS[0].id, bv = -1;
+    for (const n of NEEDS) { const x = need[n.id] || 0; if (x > bv) { bv = x; best = n.id; } }
+    return best;
+  }
+  function programPer(v) {
+    // il candidato sceglie il bisogno che sente più urgente, corretto dal proprio carattere
+    let best = NEEDS[0].id, bs = -1e9;
+    for (const n of NEEDS) {
+      let s = (need[n.id] || 0) + rng() * 18;
+      if (n.id === 'salute' && v.faith > 0.6) s += 8;
+      if (n.id === 'cibo' && v.traits && v.traits.prud > 0.6) s += 8;
+      if (n.id === 'case' && v.traits && v.traits.curio > 0.6) s += 6;
+      if (n.id === 'sicurezza' && v.traits && v.traits.test > 0.6) s += 6;
+      if (s > bs) { bs = s; best = n.id; }
+    }
+    return best;
+  }
+  function candidatiSindaco() {
+    const inc = people.get(world.marigoId);
+    let pool = villagers.filter(v => v.age >= 25 && v.age <= 70 && v.kind !== 'priest' && v.kind !== 'child');
+    if (!pool.length) pool = villagers.filter(v => v.age >= 18 && v.kind !== 'priest');
+    if (!pool.length) return [];
+    const score = (v) => (v.rep ?? 0.5) + 0.15 * (v.traits ? v.traits.prud : 0.5) - 0.1 * (v.traits ? v.traits.test : 0.5) + (v === inc ? 0.18 : 0) + rng() * 0.1;
+    pool.sort((a, b) => score(b) - score(a));
+    const out = pool.slice(0, Math.min(3, pool.length));
+    if (inc && inc.alive && !out.includes(inc) && out.length < 4) out.push(inc);   // il sindaco uscente si ripresenta
+    return out.slice(0, 4);
+  }
+  function votoPerElettore(v, cand, programKey) {
+    let s = (cand.rep ?? 0.5) * 0.9 + (cand.traits ? cand.traits.prud * 0.2 + cand.traits.loq * 0.1 : 0);
+    s += relOf(v, cand) * 0.45;
+    if (differs(v, cand)) s -= (v.prejudice || 0) * 0.35;              // il pregiudizio pesa anche nell’urna
+    if (v.traits && cand.traits && v.traits.curio > 0.6 && cand.traits.curio > 0.6) s += 0.12;
+    if (v.faith > 0.6 && cand.faith > 0.55) s += 0.14;
+    if (v.faith < 0.45 && cand.faith < 0.45) s += 0.10;
+    const penuria = (need[programKey] || 0) / 100;
+    s += penuria * 0.32 * (programKey === bisognoPiuUrgente() ? 1.25 : 0.8);   // il programma convince chi sente quel bisogno
+    if (v.traits && v.traits.prud > 0.65) s += penuria * 0.1;
+    s += rng() * 0.22;
+    return s;
+  }
+  function valutaSindaco(M, yr) {
+    const S = world.marigoStart;
+    if (!S) return;
+    const key = world.marigoProgram;
+    const start = S.need ?? 0, now = need[key] ?? 0;
+    const calo = start - now;                                          // positivo = il bisogno è calato
+    const topOk = (need[S.topNeed] ?? 0) <= (S.topVal ?? 0) - 3;
+    const cassaOk = world.cassa >= (S.cassa ?? 0) - 5;
+    let giudizio, deltaRep;
+    if (calo >= 10 || (topOk && cassaOk && calo > 0)) { giudizio = 'buon mandato'; deltaRep = 0.12; }
+    else if (calo >= 2) { giudizio = 'mandato discreto'; deltaRep = 0.04; }
+    else if (calo <= -8) { giudizio = 'mandato fallito'; deltaRep = -0.12; }
+    else { giudizio = 'mandato senza lode né infamia'; deltaRep = 0; }
+    M.rep = clamp((M.rep ?? 0.5) + deltaRep, 0, 1);
+    const ev = { yr, id: M.id, name: `${M.name} ${M.cognome || ''}`.trim(), giudizio, programKey: key, program: (PROGRAMMI[key] || {}).nome || key, start: Math.round(start), now: Math.round(now), calo: Math.round(calo * 10) / 10, deltaRep };
+    world.marigoEval = ev;
+    if (world.elezioni && world.elezioni.length) { const last = world.elezioni[world.elezioni.length - 1]; if (last.winnerId === M.id) last.eval = ev; }
+    chronicle(`Bilancio del sindaco uscente ${M.name} ${M.cognome || ''}: ${giudizio}. Sul programma «${ev.program}» il bisogno di ${lc(NEED_NAME[key] || key)} passò da ${Math.round(start)} a ${Math.round(now)}${deltaRep ? `; la fiducia del borgo ${deltaRep > 0 ? 'salì' : 'calò'} di ${Math.round(Math.abs(deltaRep) * 100)} punti.` : '.'}`);
+  }
+  function sindacoBonus() {
+    const M = people.get(world.marigoId);
+    if (!M || !M.alive) return 0;
+    let b = 0.08 + (M.rep ?? 0.5) * 0.18;
+    if (world.marigoProgram && (need[world.marigoProgram] || 0) >= COUNCIL_AT) b += 0.08;
+    if (world.marigoProgram === bisognoPiuUrgente()) b += 0.06;
+    return b;
+  }
+
+  // ----- Libro delle Carte: regole scritte, firmate, controllate e multate -----
+  function proponiCarta(ruleId, proponente) {
+    if (!ruleId || !LESSONS[ruleId]) return null;
+    if (cartaAttiva(ruleId)) return null;
+    if (!Array.isArray(world.carte)) world.carte = [];
+    if (world.carte.length > 70) world.carte = world.carte.filter(c => c.stato === 'attiva').concat(world.carte.filter(c => c.stato !== 'attiva').slice(-40));
+    if (!proponente) {
+      const know = villagers.filter(v => v.age >= 18 && v.kind !== 'child' && v.learnedSet.has(ruleId));
+      if (!know.length) return null;
+      know.sort((a, b) => ((b.rep ?? 0.5) + 0.3 * (b.traits ? b.traits.loq : 0.5)) - ((a.rep ?? 0.5) + 0.3 * (a.traits ? a.traits.loq : 0.5)));
+      proponente = know[0];
+    }
+    const tpl = cartaTitolo(ruleId);
+    const N = (world.carteN || 0) + 1;
+    const bis = REGOLA_BISOGNO[ruleId];
+    const adults = villagers.filter(v => v.age >= 18 && v.kind !== 'child');
+    const firme = [];
+    for (const v of adults) {
+      let p = 0.22 + (v.learnedSet.has(ruleId) ? 0.45 : 0) + relOf(v, proponente) * 0.25 + ((proponente.rep ?? 0.5) - 0.5) * 0.4;
+      if (v === proponente) p = 1;
+      if (v.traits) p += (v.traits.prud - 0.5) * 0.25;
+      if (differs(v, proponente)) p -= (v.prejudice || 0) * 0.3;
+      if (bis && (need[bis] || 0) >= 40) p += 0.12;
+      if (v.faith > 0.7 && (ruleId === 'faith_limit' || ruleId === 'no_prejudice')) p -= 0.25;
+      if (rng() < p) firme.push(v.id);
+    }
+    const quorum = Math.max(3, Math.ceil(adults.length * 0.3));
+    const approvata = firme.length >= quorum;
+    const nomeProp = `${proponente.name} ${proponente.cognome || ''}`.trim();
+    const rec = {
+      n: N, rule: ruleId, titolo: tpl.titolo, obbligo: tpl.obbligo, proposerId: proponente.id, proposer: nomeProp,
+      day: dayCount, yr: calDate(dayCount).getFullYear(),
+      signers: approvata ? firme : [], signerNames: approvata ? firme.map(id => (people.get(id) || {}).name).filter(Boolean) : [],
+      firmeRaccolte: firme.length, quorum, stato: approvata ? 'attiva' : 'bocciata',
+      compliance: approvata ? 1 : 0, checks: 0, multe: 0, premi: 0, lastCheckDay: dayCount, chiusaDay: null, chiusaWhy: null,
+    };
+    world.carteN = N;
+    world.carte.push(rec);
+    if (approvata) {
+      proponente.rep = clamp((proponente.rep ?? 0.5) + 0.05, 0, 1);
+      for (const id of firme) { const v = people.get(id); if (v && v !== proponente) addRel(v, proponente, 0.03); }
+      const nomi = firme.slice(0, 8).map(id => (people.get(id) || {}).name).filter(Boolean).join(', ');
+      chronicle(`Alvise lo Scrivano scrisse nel Libro delle Carte la «${tpl.titolo}» (carta n. ${N}): ${nomeProp} l’aveva proposta e ${firme.length} abitanti la firmarono (${nomi}${firme.length > 8 ? '…' : ''}). Chi l’ha firmata si obbliga a ${tpl.obbligo}.`);
+      pushBrainLog(`📜 <b>Libro delle Carte</b>: firmata la «${tpl.titolo}» da ${firme.length} abitanti`, 'social');
+    } else {
+      chronicle(`Alvise lo Scrivano annotò la proposta della «${tpl.titolo}» di ${nomeProp}: raccolse solo ${firme.length} firme su ${adults.length} abitanti (ne servivano ${quorum}), e la vicinia non la mandò a partito.`);
+    }
+    return rec;
+  }
+  function sciogliCarta(c, why) {
+    c.stato = 'sciolta'; c.chiusaDay = dayCount; c.chiusaWhy = why;
+    const P = people.get(c.proposerId);
+    if (P && P.alive) P.rep = clamp((P.rep ?? 0.5) - 0.1, 0, 1);
+    chronicle(`La «${c.titolo}» (carta n. ${c.n}) fu sciolta dal sindaco: ${why}. Alvise lo Scrivano la cancellò dal Libro delle Carte.`);
+    pushBrainLog(`📜 Sciolta la «${c.titolo}»: ${why}`, 'mistake');
+  }
+  function carteDaily() {
+    if (!Array.isArray(world.carte)) world.carte = [];
+    // 1. proposte: chi conosce una regola la mette per iscritto
+    const attive = world.carte.filter(c => c.stato === 'attiva');
+    if (attive.length < CARTE_ATTIVE_MAX && dayCount > 2 && rng() < 0.24) {
+      const cand = KNOW_IDS.filter(id => !cartaAttiva(id) && !world.carte.some(c => c.rule === id && c.stato === 'bocciata' && dayCount - c.day < 40) && villagers.some(v => v.age >= 18 && v.kind !== 'child' && v.learnedSet.has(id)));
+      if (cand.length) {
+        const weight = (id) => 1 + ((REGOLA_BISOGNO[id] && (need[REGOLA_BISOGNO[id]] || 0) > 45) ? 1.5 : 0);
+        let tot = 0; for (const id of cand) tot += weight(id);
+        let r = rng() * tot, scelta = cand[0];
+        for (const id of cand) { r -= weight(id); if (r <= 0) { scelta = id; break; } }
+        proponiCarta(scelta, null);
+      }
+    }
+    // 2. controllo del rispetto delle carte attive, ogni due giorni simulati
+    for (const c of world.carte) {
+      if (c.stato !== 'attiva') continue;
+      if (dayCount - (c.lastCheckDay || 0) < 2) continue;
+      c.lastCheckDay = dayCount;
+      const signers = c.signers.map(id => people.get(id)).filter(v => v && v.alive && !v.banished);
+      if (!signers.length) { sciogliCarta(c, 'nessuno dei firmatari è più nel borgo'); continue; }
+      let ok = 0, viol = 0;
+      for (const v of signers) {
+        if (v.learnedSet.has(c.rule) && !(v.wrongs || []).some(w => w.id === c.rule)) { ok++; continue; }
+        viol++;
+        c.multe = (c.multe || 0) + 1;
+        world.cassa += 0.75;   // la multa di chi non rispetta la carta entra nella cassa del comune
+        if (rng() < 0.5) {
+          // chi ha firmato senza sapere, o con la regola storpiata, impara pagando la multa
+          const wrong = (v.wrongs || []).some(w => w.id === c.rule);
+          if (wrong) v.wrongs = v.wrongs.filter(w => w.id !== c.rule);
+          if (addLesson(v, c.rule, `Multato per la «${c.titolo}»`)) {
+            v.mistakes = (v.mistakes || 0) + 1;
+            applyLessonEffect(v, c.rule, false);
+            v.lastThought = `Avevo firmato la «${c.titolo}» ma non la rispettavo: ho imparato a mie spese.`;
+            pushBrainLog(`📜 <b>${v.name}</b> ha pagato la multa per la «${c.titolo}» e ha imparato: <i>${LESSONS[c.rule]}</i>`, 'learned');
+            updateTotalWisdom();
+          }
+        }
+      }
+      const comp = ok / signers.length;
+      const prev = c.compliance != null ? c.compliance : comp;
+      c.compliance = Math.round(comp * 100) / 100;
+      c.checks = (c.checks || 0) + 1;
+      if (comp >= 0.65) {
+        // l'esempio dei firmatari insegna a chi non ha firmato
+        let spread = 0;
+        for (const v of villagers) {
+          if (v.age < 14 || v.learnedSet.has(c.rule) || c.signers.includes(v.id)) continue;
+          if (rng() < 0.05 + (v.traits ? v.traits.curio * 0.06 : 0)) {
+            if (TECH_LESSONS.has(c.rule) && rng() < 0.55) continue;
+            if (addLesson(v, c.rule, `Visto rispettare la «${c.titolo}»`)) { applyLessonEffect(v, c.rule, true); spread++; }
+          }
+        }
+        if (spread) { pushBrainLog(`📜 La «${c.titolo}» è rispettata: ${spread} paesani l’hanno imparata per l’esempio`, 'social'); updateTotalWisdom(); }
+        const bis = REGOLA_BISOGNO[c.rule];
+        if (bis && comp >= 0.8 && rng() < 0.6) need[bis] = Math.max(0, need[bis] - 0.9);
+        if (c.rule === 'no_prejudice' && comp >= 0.8) for (const v of signers) lowerPrejudice(v, 0.02);
+        if (comp > prev) c.premi = (c.premi || 0) + 1;
+        const P = people.get(c.proposerId);
+        if (P && P.alive && comp >= 0.9 && rng() < 0.25) P.rep = clamp((P.rep ?? 0.5) + 0.015, 0, 1);
+      } else if (comp < 0.4 && c.checks >= 2) {
+        sciogliCarta(c, `troppi firmatari (${viol} su ${signers.length}) non la rispettavano`);
+      }
+    }
+  }
+
+  // ----- Voci del borgo: i paesani parlano tra loro di errori, carte, sindaco e bisogni -----
+  const voceTickerEl = document.getElementById('voci-ticker');
+  function addVoice(a, b, text, topic) {
+    if (!Array.isArray(world.voci)) world.voci = [];
+    const rec = { d: dayCount, h: Math.round(currentHour * 10) / 10, a: a ? a.id : null, b: b ? b.id : null,
+      an: a ? `${a.name} ${a.cognome || ''}`.trim() : 'Voce', bn: b ? `${b.name} ${b.cognome || ''}`.trim() : '', text, topic: topic || 'vita' };
+    world.voci.push(rec);
+    if (world.voci.length > 90) world.voci.splice(0, world.voci.length - 90);
+    updateVoiceTicker(rec);
+    return rec;
+  }
+  function updateVoiceTicker(rec) {
+    if (!voceTickerEl) return;
+    const who = rec.bn ? `${rec.an} → ${rec.bn}` : rec.an;
+    voceTickerEl.innerHTML = `<b>${esc(who)}</b> <span>${esc(rec.text)}</span>`;
+    voceTickerEl.classList.remove('show'); void voceTickerEl.offsetWidth; voceTickerEl.classList.add('show');
+    clearTimeout(updateVoiceTicker._t);
+    updateVoiceTicker._t = setTimeout(() => voceTickerEl.classList.remove('show'), 7000);
+  }
+  function maybeVoice(a, b, dt) {
+    if (!a || !b || !a.traits || !b.traits || !a.learnedSet || !b.learnedSet) return;
+    if (simClock - (a.lastVoice || -999) < 7 || simClock - (b.lastVoice || -999) < 7) return;
+    if (rng() > dt * 0.022) return;   // circa una conversazione ogni pochi giorni simulati per ogni coppia vicina
+    a.lastVoice = simClock; b.lastVoice = simClock;
+    const r = rng();
+    // 1. Una regola sbagliata detta in giro, e chi sa la corregge
+    if (a.wrongs && a.wrongs.length && r < 0.22) {
+      const w = pick(a.wrongs);
+      const sa = b.learnedSet.has(w.id);
+      addVoice(a, b, `«Io lo so come si fa: ${lc(w.title)}!»`, 'credenza');
+      if (sa && rng() < 0.6 * (1 - (a.traits.test || 0) * 0.5)) {
+        const corr = rng() < 0.6;
+        if (corr) {
+          a.wrongs = a.wrongs.filter(q => q.id !== w.id);
+          addLesson(a, w.id, `Corretto da ${b.name}`);
+          applyLessonEffect(a, w.id, true);
+          updateTotalWisdom();
+        }
+        addVoice(b, a, corr ? `«No, ${a.name}: ${lc(LESSONS[w.id])}. Te lo dico io, che l’ho provato sulla mia pelle.»` : `«${cap(lc(LESSONS[w.id]))}, ${a.name}! Non come dici tu: informati meglio.»`, 'correzione');
+        if (corr) pushBrainLog(`🗣 <b>${b.name}</b> ha corretto <b>${a.name}</b> parlando in piazza: <i>${LESSONS[w.id]}</i>`, 'social');
+      } else if (!sa && rng() < 0.25 && !TECH_LESSONS.has(w.id)) {
+        if (rng() < 0.5) learnWrong(b, w.id, { name: a.name }, true);
+      }
+      return;
+    }
+    // 2. Una carta del Libro delle Carte
+    const attive = (world.carte || []).filter(c => c.stato === 'attiva');
+    const cartaV = attive.find(c => c.signers.includes(a.id) || c.signers.includes(b.id));
+    if (cartaV && r < 0.44) {
+      const firmaA = cartaV.signers.includes(a.id);
+      if (firmaA) {
+        addVoice(a, b, `«Hai firmato la «${cartaV.titolo}»? Io sì: bisogna ${cartaV.obbligo}»`, 'carta');
+        addVoice(b, a, cartaV.signers.includes(b.id) ? '«L’ho firmata anch’io davanti ad Alvise lo Scrivano. Una firma è una parola data.»' : '«Non l’ho ancora firmata. Se serve al borgo, passerò dal libro dello scrivano.»', 'carta');
+      } else {
+        addVoice(a, b, `«La «${cartaV.titolo}» dice che bisogna ${cartaV.obbligo}. Tu che ne pensi?»`, 'carta');
+        addVoice(b, a, '«L’ho firmata io, e chi non la rispetta paga la multa. È scritto nel Libro delle Carte.»', 'carta');
+      }
+      return;
+    }
+    // 3. Elezioni e sindaco
+    const V = world.votoRecente;
+    const M = people.get(world.marigoId);
+    if (V && M && M.alive && dayCount - V.day <= 14 && world.marigoProgram && r < 0.62) {
+      const pr = PROGRAMMI[world.marigoProgram] || { nome: 'buon governo', frase: 'tenere i conti e fare pace' };
+      const fid = (M.rep ?? 0.5) > 0.5 && relOf(a, M) >= -0.1;
+      if (fid) {
+        addVoice(a, b, `«Hanno eletto sindaco ${M.name} con ${V.winnerVotes || ''} voti: il suo programma è «${pr.nome}». Io ci credo, ${pr.frase} servono davvero.»`, 'sindaco');
+        addVoice(b, a, b.traits.test > 0.6 ? '«Parole belle. Lo giudicheremo tra un anno, quando si conteranno i fatti.»' : b.traits.curio > 0.6 ? `«Se mantiene la promessa, almeno ${pr.frase} non resteranno sulla carta.»` : '«Che il Signore gli dia giudizio e forza.»', 'sindaco');
+      } else {
+        addVoice(a, b, `«Sindaco ${M.name}? Il programma «${pr.nome}» mi convince poco: il bisogno di ${lc(NEED_NAME[world.marigoProgram] || '')} è ancora a ${Math.round(need[world.marigoProgram] || 0)}.»`, 'sindaco');
+        addVoice(b, a, '«Intanto è stato eletto da tutti, non scelto da quattro amici: diamogli tempo fino al prossimo bilancio.»', 'sindaco');
+      }
+      return;
+    }
+    // 4. Una regola che passa di bocca in bocca (e a volte si storpiа o viene rifiutata)
+    const puoInsegnare = a.lessons.find(l => !b.learnedSet.has(l.id) && !(TECH_LESSONS.has(l.id) && !canTeachTech(a, b)));
+    if (puoInsegnare && (simClock - (a.lastShareTick || -999) >= 10) && r < 0.8) {
+      const prima = b.lessons.length, wrongBefore = (b.wrongs || []).length;
+      shareLessonBetween(a, b, simClock);
+      if (b.lessons.length > prima) {
+        addVoice(a, b, `«Senti, ${b.name}: ${lc(puoInsegnare.title)}. L’ho imparato ${puoInsegnare.source === 'Esperienza diretta' ? 'sbagliando di persona' : 'da chi ne sapeva più di me'}.»`, 'sapere');
+        addVoice(b, a, differs(a, b) ? `«Proprio da te non me l’aspettavo, ${a.name}. Grazie: da oggi lo farò anch’io.»` : `«Me l’hai insegnato tu, ${a.name}: ora lo so anche io e lo dirò a casa.»`, 'sapere');
+      } else if ((b.wrongs || []).length > wrongBefore) {
+        const w = b.wrongs[b.wrongs.length - 1];
+        addVoice(a, b, `«Senti: ${lc(puoInsegnare.title)}.»`, 'sapere');
+        addVoice(b, a, `«Ah sì? ${cap(lc(w.title))}… così mi hanno detto!»`, 'sapere');
+      } else {
+        addVoice(a, b, `«${cap(lc(puoInsegnare.title))}, ${b.name}: fidati di me.»`, 'sapere');
+        addVoice(b, a, (differs(a, b) && (b.prejudice || 0) > 0.3) ? '«Lezioni da chi viene dal mare non ne prendo.»' : '«Sarà come dici, ma io la penso come prima.»', 'sapere');
+      }
+      return;
+    }
+    // 5. Peste e disastri
+    if (world.plague && r < 0.9) {
+      addVoice(a, b, '«Copritevi la bocca, lavate le mani e state lontani dai malati: la peste non si ferma con le chiacchiere.»', 'peste');
+      addVoice(b, a, a.learnedSet.has('quarantine') || b.learnedSet.has('quarantine') ? '«Hai ragione: chi è malato va tenuto nel lazzaretto, lontano dalle case.»' : '«Lo so, lo so… ma come si ferma, allora?»', 'peste');
+      return;
+    }
+    // 6. Bisogni e traiettoria del borgo
+    const top = bisognoPiuUrgente();
+    if (r < 0.94) {
+      const val = Math.round(need[top] || 0);
+      if (val >= 50) {
+        addVoice(a, b, `«Il bisogno di ${lc(NEED_NAME[top])} è a ${val}: qui si parla e si parla, ma il sindaco e la vicinia si muovano!»`, 'bisogno');
+        addVoice(b, a, '«Se qualcuno sa il rimedio lo proponga in piazza: le lamentele da sole non riempiono il pozzo.»', 'bisogno');
+      } else {
+        addVoice(a, b, `«Le cose vanno meglio: il bisogno di ${lc(NEED_NAME[top])} è sceso a ${val}. Il borgo si sta rimettendo in piedi.»`, 'bisogno');
+        addVoice(b, a, '«Aiutiamoci e non montiamoci la testa: quel che si è imparato va tenuto stretto.»', 'bisogno');
+      }
+      return;
+    }
+    // 7. Chiacchiere del giorno
+    const opts = [];
+    if (festaActive) opts.push(['«Che festa stamattina in piazza! Il vino novo mette allegria anche ai vecchi.»', '«Godiamocela finché dura: domani si torna nei campi.»']);
+    if (currentWeatherIdx >= 2) opts.push(['«Nuvoloni neri sopra i colli: meglio mettersi al riparo.»', '«Almeno i campi bevono: dopo tanta siccità ci voleva.»']);
+    if (seasonW.inverno > 0.5) opts.push(['«Che freddo! Il focolare è la cosa più cara del mondo.»', '«E il bosco si fa sentire: la legna di quest’anno è quasi finita.»']);
+    if (has('roggia')) opts.push(['«Guarda la roggia che porta l’acqua ai campi: sembra un miracolo fatto con le mani.»', '«Miracolo no: l’hanno scavata i nostri vecchi e noi la teniamo pulita.»']);
+    if (has('lanterne')) opts.push(['«Con le lanterne di ferro si torna a casa la sera senza inciampare.»', '«E alla porta si vede chi arriva prima che suoni il coprifuoco.»']);
+    opts.push(['«Buongiorno, come va la giornata?»', '«Una fatica dietro l’altra, ma il borgo tiene.»']);
+    opts.push(['«Ieri ho sentito dire che a Vicenza…»', '«Lascia perdere le voci di Vicenza: guarda piuttosto il cielo di oggi.»']);
+    const pair = pick(opts);
+    addVoice(a, b, pair[0], 'vita'); addVoice(b, a, pair[1], 'vita');
+  }
+
+  // ----- Indice di rinascita: 0 = disastro, 100 = borgo che rifiorisce -----
+  const LIVELLI = [
+    { k: 'disastro',    label: 'Disastro',             min: 0 },
+    { k: 'sofferenza',  label: 'Sofferenza',           min: 25 },
+    { k: 'stagnazione', label: 'Faticosa stagnazione', min: 45 },
+    { k: 'ripresa',     label: 'Ripresa',              min: 60 },
+    { k: 'rinascita',   label: 'Rinascita',            min: 78 },
+  ];
+  function livelloIndice(x) { let out = LIVELLI[0]; for (const l of LIVELLI) if (x >= l.min) out = l; return out; }
+  const livelloLabel = (k) => (LIVELLI.find(l => l.k === k) || { label: k }).label;
+  function computeIndice() {
+    let bn = 0, wsum = 0;
+    for (const n of NEEDS) { const w = n.id === 'case' ? 0.6 : 1; bn += (100 - clamp(need[n.id] ?? 0, 0, 100)) * w; wsum += w; }
+    bn /= wsum;
+    const cs = clamp((world.cassa + 15) / 75 * 100, 0, 100);
+    const H = world.hist || [];
+    const basePop = H.length > 10 ? H[H.length - 10].pop : (H.length ? H[0].pop : villagers.length);
+    const ps = clamp(50 + (villagers.length - basePop) * 6, 0, 100);
+    const opere = Object.keys(world.built).filter(id => !BUILDINGS[id].faith).length;
+    const os = clamp(opere / 10 * 100, 0, 100);
+    const kAvg = villagers.length ? villagers.reduce((s, v) => s + v.lessons.length, 0) / villagers.length : 0;
+    const ks = clamp(kAvg / 8 * 100, 0, 100);
+    const attive = (world.carte || []).filter(c => c.stato === 'attiva');
+    const cs2 = clamp(attive.length / 4 * 60 + (attive.length ? attive.reduce((s, c) => s + (c.compliance ?? 1), 0) / attive.length * 40 : 0), 0, 100);
+    const M = people.get(world.marigoId);
+    let ms = 45;
+    if (M && M.alive) {
+      ms = 40 + (M.rep ?? 0.5) * 40;
+      const S = world.marigoStart;
+      if (S && world.marigoProgram) {
+        if ((need[world.marigoProgram] || 0) < (S.need ?? 0) - 3) ms += 10;
+        else if ((need[world.marigoProgram] || 0) > (S.need ?? 0) + 3) ms -= 10;
+        else if (world.marigoProgram === bisognoPiuUrgente()) ms += 5;
+      }
+    }
+    ms = clamp(ms, 0, 100);
+    const malati = villagers.filter(v => v.sick).length;
+    const penal = clamp(malati / Math.max(1, villagers.length) * 200, 0, 40) + (world.plague ? 18 : 0) + (world.cityPlague ? 6 : 0) + ((world.lastDisaster && dayCount - world.lastDisaster < 8) ? 10 : 0);
+    const cre = clamp((avgPrejudice() * 100 * 0.5) + ((villagers.reduce((s, v) => s + (((v.sup && (v.sup.aria + v.sup.cometa + v.sup.malocchio)) || 0) / 3), 0) / Math.max(1, villagers.length)) * 50), 0, 100);
+    let x = bn * 0.36 + cs * 0.10 + ps * 0.10 + os * 0.08 + ks * 0.12 + cs2 * 0.08 + ms * 0.08 + (100 - cre) * 0.08 - penal;
+    if (world.project) x += 2;
+    return Math.round(clamp(x, 0, 100) * 10) / 10;
+  }
+  const ORD_LV = ['disastro', 'sofferenza', 'stagnazione', 'ripresa', 'rinascita'];
+  function aggiornaTraiettoria() {
+    const x = computeIndice();
+    world.indice = x;
+    const lv = livelloIndice(x);
+    const prev = world.traiettLivello;
+    if (prev && prev !== lv.k) {
+      const better = ORD_LV.indexOf(lv.k) > ORD_LV.indexOf(prev);
+      const testo = better
+        ? `L’indice di rinascita del borgo salì a ${Math.round(x)} su 100: si lasciò alle spalle «${livelloLabel(prev)}» e raggiunse «${lv.label}».`
+        : `L’indice di rinascita del borgo scese a ${Math.round(x)} su 100: da «${livelloLabel(prev)}» scivolò in «${lv.label}».`;
+      chronicle(testo);
+      pushBrainLog(`🧭 ${testo}`, better ? 'learned' : 'mistake');
+    }
+    world.traiettLivello = lv.k;
+    if (world._traiettDay !== dayCount) {
+      world._traiettDay = dayCount;
+      if (!Array.isArray(world.traiett)) world.traiett = [];
+      world.traiett.push([dayCount, x]);
+      if (world.traiett.length > 400) thin(world.traiett, 400);
+    }
+    return x;
+  }
+
+  // ----- Osservatorio, pagina «Comune» -----
+  function buildComune() {
+    secComune.innerHTML = `<p class="intro">Il comune del borgo: il <b>sindaco</b> è eletto ogni anno da tutti gli abitanti maggiorenni, con un programma; le regole condivise diventano <b>carte scritte nel Libro delle Carte</b> (tenuto da Alvise lo Scrivano) e chi le firma si obbliga a rispettarle. Qui sotto anche le <b>voci</b> che i paesani si scambiano e l’<b>indice di rinascita</b> (0 = disastro, 100 = borgo che rifiorisce).</p>
+      <div class="tiles">
+        <div class="tile"><b data-k="sindaco">–</b><span>sindaco in carica</span></div>
+        <div class="tile"><b data-k="programma">–</b><span>programma del sindaco</span></div>
+        <div class="tile"><b data-k="indice">–</b><span>indice di rinascita (0–100)</span></div>
+        <div class="tile"><b data-k="carte">–</b><span>carte attive nel Libro</span></div>
+        <div class="tile"><b data-k="firme">–</b><span>firme raccolte dalle carte</span></div>
+        <div class="tile"><b data-k="voci">–</b><span>voci scambiate oggi</span></div>
+      </div>
+      <div class="vgrid" style="margin-bottom:14px">
+        ${cardHtml('cm-indice', 'Indice di rinascita', '0 = disastro · 25–45 sofferenza · 45–60 stagnazione · 60–78 ripresa · oltre 78 rinascita', 'tall')}
+        <div class="vcard" id="cm-voto"><h4>Ultime elezioni del sindaco</h4><div class="sub" id="cm-voto-sub"></div><div id="cm-voto-list" class="votes"></div></div>
+      </div>
+      <h5 class="sech">Libro delle Carte (scritto da Alvise lo Scrivano)</h5>
+      <div id="cm-libro" class="carte-list" style="margin-bottom:14px"></div>
+      <h5 class="sech">Voci del borgo — i paesani parlano tra loro</h5>
+      <div id="cm-voci" class="voci-feed" style="margin-bottom:14px"></div>
+      <h5 class="sech">Storia delle elezioni</h5>
+      <div class="tbl-wrap" style="max-height:42vh"><table class="ptab"><thead><tr><th>Anno</th><th>Sindaco eletto</th><th>Programma</th><th class="num">Voti</th><th>Bilancio</th><th>Altri candidati</th></tr></thead><tbody id="cm-storico"></tbody></table></div>`;
+    built.comune = true;
+  }
+  function renderComune() {
+    if (!built.comune) buildComune();
+    const M = people.get(world.marigoId);
+    const attive = (world.carte || []).filter(c => c.stato === 'attiva');
+    const idx = world.indice != null ? world.indice : computeIndice();
+    const tv = {
+      sindaco: M && M.alive ? `${M.name} ${M.cognome || ''}`.trim() : '—',
+      programma: world.marigoProgram ? (PROGRAMMI[world.marigoProgram] || {}).nome || world.marigoProgram : '—',
+      indice: Math.round(idx), carte: attive.length,
+      firme: attive.reduce((s, c) => s + c.signers.length, 0),
+      voci: (world.voci || []).filter(v => v.d === dayCount).length,
+    };
+    secComune.querySelectorAll('[data-k]').forEach(el => { el.textContent = tv[el.dataset.k]; });
+    let pts = (world.traiett || []).map(p => [p[0], p[1]]);
+    if (!pts.length) pts = [[dayCount, idx]];
+    lineChart(document.getElementById('cm-indice'), { series: [{ name: 'Indice di rinascita', col: OBS_COLS[2], pts }], yMin: 0, yMax: 100, yFmt: fmtInt });
+    // ultime elezioni
+    const el = world.elezioni && world.elezioni.length ? world.elezioni[world.elezioni.length - 1] : null;
+    const sub = document.getElementById('cm-voto-sub'), list = document.getElementById('cm-voto-list');
+    let hl = '';
+    if (el) {
+      sub.textContent = `Anno ${el.yr} · ${el.total} elettori (tutti gli abitanti maggiorenni) · ha vinto ${el.winner} con ${el.votes} voti`;
+      const mx = Math.max(1, ...el.candidates.map(c => c.votes));
+      hl = el.candidates.map(c => `<div class="vrow ${c.id === el.winnerId ? 'win' : ''}">
+          <div><b>${esc(c.name)}</b><div class="who">${esc(c.role)} · programma «${esc(c.program)}»</div></div>
+          <div class="vbar"><i style="width:${(c.votes / mx * 100).toFixed(0)}%"></i></div>
+          <div class="vc">${c.votes}</div></div>`).join('') +
+        `<div class="who" style="margin-top:4px">Programma del sindaco: ${esc(el.program)} — ${esc(el.frase)}.${el.eval ? ` Bilancio: ${esc(el.eval.giudizio)}.` : ''}</div>`;
+    } else { sub.textContent = 'Nessuna elezione ancora: si voterà al primo giorno simulato.'; }
+    if (list._h !== hl) { list.innerHTML = hl; list._h = hl; }
+    // Libro delle Carte
+    const lib = document.getElementById('cm-libro');
+    const carte = (world.carte || []).slice().sort((a, b) => ((b.stato === 'attiva') - (a.stato === 'attiva')) || (b.n - a.n));
+    const lh = carte.length ? carte.slice(0, 40).map(c => {
+      const st = c.stato === 'attiva' ? '<span class="pill ok">attiva</span>' : c.stato === 'sciolta' ? '<span class="pill bad">sciolta</span>' : '<span class="pill">bocciata</span>';
+      const firm = c.stato === 'bocciata' ? `Raccolte ${c.firmeRaccolte || 0} firme su ${c.quorum || '—'} necessarie`
+        : `Firmatari (${c.signers.length}): ${esc((c.signerNames || []).slice(0, 12).join(', '))}${c.signers.length > 12 ? '…' : ''}`;
+      const comp = c.stato === 'attiva' ? ` · rispetto ${Math.round((c.compliance ?? 1) * 100)}% (${c.checks || 0} controlli, ${c.multe || 0} multe)`
+        : c.stato === 'sciolta' ? ` · ${esc(c.chiusaWhy || '')}${c.multe ? ` · ${c.multe} multe` : ''}` : '';
+      return `<div class="carta ${c.stato}"><div class="ct">📜 n. ${c.n} · ${esc(c.titolo)}${st}</div>
+        <div class="cs">proposta da ${esc(c.proposer)} il ${dataCronaca(c.day).replace('Adì ', '')} · chi firma si obbliga a ${esc(c.obbligo)}</div>
+        <div class="cm">${firm}${comp}</div></div>`;
+    }).join('') : '<p class="muted">Il Libro delle Carte è ancora vuoto: quando qualcuno impara una regola e la mette per iscritto, Alvise lo Scrivano la trascrive qui.</p>';
+    if (lib._h !== lh) { lib.innerHTML = lh; lib._h = lh; }
+    // Voci del borgo
+    const vf = document.getElementById('cm-voci');
+    const voci = (world.voci || []).slice(-60).reverse();
+    const vh = voci.length ? voci.map(v => {
+      const hh = String(Math.floor(v.h)).padStart(2, '0'), mm = String(Math.floor((v.h % 1) * 60)).padStart(2, '0');
+      return `<div class="voce q"><div class="vh">${esc(v.an)}${v.bn ? ` → ${esc(v.bn)}` : ''}<span>${dataCronaca(v.d).replace('Adì ', '')}, ore ${hh}:${mm} · ${esc(v.topic || 'vita')}</span></div>${esc(v.text)}</div>`;
+    }).join('') : '<p class="muted">Ancora nessuna voce: i paesani parlano quando si incontrano per le strade, al pozzo e al lavatoio.</p>';
+    if (vf._h !== vh) { vf.innerHTML = vh; vf._h = vh; }
+    // storia delle elezioni
+    const tb = document.getElementById('cm-storico');
+    const sh = (world.elezioni || []).slice().reverse().map(e => `<tr><td class="num">${e.yr}</td><td>${esc(e.winner)}${e.again ? ' <span class="muted">(confermato)</span>' : ''}</td><td>${esc(e.program)}</td><td class="num">${e.votes}/${e.total}</td><td>${e.eval ? esc(e.eval.giudizio) : (e.yr === world.marigoYear ? 'in carica' : '—')}</td><td>${esc((e.candidates || []).filter(c => c.id !== e.winnerId).map(c => `${c.name} ${c.votes}`).join(', '))}</td></tr>`).join('')
+      || '<tr><td colspan="6" class="muted">Nessuna elezione registrata.</td></tr>';
+    if (tb._h !== sh) { tb.innerHTML = sh; tb._h = sh; }
+  }
 
   // ======================================================================
   //  Avvio
