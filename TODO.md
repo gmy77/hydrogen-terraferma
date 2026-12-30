@@ -91,6 +91,24 @@ Ogni evento mette alla prova il sapere accumulato: chi è preparato passa, chi n
 - [ ] Carte proposte direttamente dai candidati nel programma del sindaco
 - [ ] Voci scambiate anche a casa tra familiari e al lavatoio (oggi solo per strada)
 
+## ✅ 10. Ordine pubblico, manutenzioni, bottega e scoperte (fatto, 30/12/2026)
+
+- [x] **Manutenzione pagata ogni giorno dal comune**: acqua da bere, fognature e nettezza, strade/mura/porte, guardia;
+      se la cassa non basta restano arretrati, l'efficienza cala e i bisogni collegati peggiorano (allarme in cronaca)
+- [x] **Guardia in ronda giorno e notte** per contrade, piazza e porte, con lanterna di notte (sostituisce la guardia ferma alla Porta Padova)
+- [x] **Furti dei forestieri di notte**: tentativi tra l'una e le quattro e mezza; la ronda li sventa tanto più spesso quanto è pagata e attrezzata,
+      altrimenti spariscono ducati o legna e cresce la paura
+- [x] **Bottega del borgo**: i paesani fabbricano secchio di doghe, pala e zappa, carriola da cantiere, lanterna da ronda
+      (sconti sulla manutenzione e più efficienza)
+- [x] **Scoperte inattese**: ruota dentata (più introiti al mulino), acquedotto di legno (acqua meno cara), sapone (meno febbri),
+      lume di vetro per la ronda (la guardia vede lontano)
+- [x] **Osservatorio → Comune**: sezione Ordine pubblico e manutenzioni (barre delle quattro voci, spesa, furti) e bottega con creazioni e scoperte
+- [x] Barra risorse con efficienza media della manutenzione (🛠 %); Registro con categorie Manutenzione, Guardia e furti, Creazioni, Invenzione
+- [ ] Altre ricette legate ai mestieri e alle opere: aratro, cesto, botte, tegole, campanella, attrezzi da vigna
+- [ ] I paesani vanno alla bottega/alla fucina e si vede il lavoro (oggi la creazione è raccontata in cronaca)
+- [ ] Scoperte inattese più a catena: una scoperta ne apre un'altra combinata con un sapere o un'opera
+- [ ] Il sindaco può proporre una carta o un'opera per la bottega nel programma
+
 ## 8. Note tecniche
 
 - [ ] Il file `index.html` è ormai di circa 6900 righe: valutare se dividerlo in più file mantenendo la pubblicazione semplice su GitHub Pages

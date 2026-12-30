@@ -72,7 +72,9 @@ Il pulsante **📊 Osservatorio** (o `index.html#osservatorio`) apre una pagina 
 - **Sapere:** come si diffonde ogni regola nel tempo, chi l'ha scoperta per primo e quanti la sanno oggi.
 - **Comune** (anche dal pulsante **🎖 Comune**): il sindaco in carica e il suo programma, l'**indice di rinascita** nel tempo,
   l'ultima elezione con i voti di ogni candidato, il **Libro delle Carte** (carte attive, bocciate, sciolte, firmatari, rispetto e multe),
-  le **voci del borgo** (che cosa si dicono i paesani) e lo storico delle elezioni con il bilancio di ogni mandato.
+  le **voci del borgo** (che cosa si dicono i paesani), lo storico delle elezioni con il bilancio di ogni mandato e la sezione
+  **Ordine pubblico e manutenzioni**: guardia in ronda, giri fatti, spesa giornaliera del comune, efficienza delle quattro voci
+  (acqua da bere, fognature, strade e mura, guardia), furti sventati e subiti, e la **bottega del borgo** con creazioni e scoperte.
 
 - **Registro** (anche dal pulsante **🧮 Registro**): ogni cosa che accade riceve un numero progressivo, con data, ora,
   giorno simulato e i valori del borgo in quell'istante (abitanti, i cinque bisogni, regole conosciute).
@@ -199,6 +201,29 @@ Come nella Terraferma veneziana del Cinquecento:
   (Disastro → Sofferenza → Faticosa stagnazione → Ripresa → Rinascita) finisce in cronaca e nel Registro; il grafico è nel Borgo e nel Comune.
 - Nel Registro due nuove categorie: **Carta del borgo** e **Traiettoria**.
 
+## Ordine pubblico, manutenzioni, bottega e scoperte inattese
+
+- **Manutenzione pagata ogni giorno dal comune.** Con le tasse il comune paga quattro voci: **acqua da bere** (pozzi, cisterna,
+  roggia e fontana), **fognature e nettezza** (pilelle, scoli, letame), **strade, mura e porte** (selciato, portoni, lanterne) e
+  **ordine pubblico e guardia** (stipendio e ronda). La spesa è modesta (circa mezzo ducato al giorno) e cala se in bottega si
+  fabbricano gli attrezzi giusti. Se in cassa non basta si paga in proporzione, restano **arretrati**, l'efficienza cala e,
+  sotto il 60%, i bisogni collegati peggiorano (acqua, salute, riparo, sicurezza); la cronaca annota quando una voce è trascurata.
+  Quando il comune torna a pagare, la manutenzione si rimette in pari.
+- **La guardia fa la ronda giorno e notte.** Il caporale non sta più fermo alla Porta Padova: con l'alabarda percorre in continuo
+  contrade, piazza, chiesa e porte (e di notte porta la **lanterna**). La sua posizione è anche nel riquadro della porta e nella
+  scheda Comune.
+- **Furti dei forestieri.** Di notte (tra l'una e le quattro e mezza) dei ladri venuti da fuori possono tentare un furto al granaio,
+  alla cassa o al magazzino. La ronda li sventa tanto più spesso quanto più è pagata e attrezzata (lanterne del fabbro, lume di vetro):
+  se li sventa la cronaca lo annota e la guardia guadagna fama; se il furto riesce spariscono ducati o carri di legna e la paura cresce.
+- **La bottega del borgo.** I paesani (fabbro, falegname, muratore, bottaro…) fabbricano da soli ciò che serve, con legna del
+  bosco e qualche ducato: **secchio di doghe**, **pala e zappa**, **carriola da cantiere**, **lanterna da ronda**. Ogni oggetto
+  sconta la manutenzione della voce che aiuta e chi lo crea guadagna stima.
+- **Scoperte inattese.** Provando e riprovando in bottega nascono cose che nessuno aveva chiesto: la **ruota dentata** (il mulino
+  rende di più), l'**acquedotto di legno** (l'acqua costa meno), il **sapone di cenere e grasso** (meno febbri), il **lume di vetro**
+  per la ronda (la guardia vede lontano). Ognuna finisce in cronaca, nel Registro (categorie **Creazioni** e **Invenzione**) e
+  nella scheda Comune dell'Osservatorio.
+- La barra delle risorse mostra anche l'efficienza media della manutenzione (🛠 %).
+
 ## Il borgo diventa città
 
 - Dopo il Borgo Nuovo, una **seconda cerchia di mura**, il **Borgo di Ponente**, con la Porta di Ponente e dodici case (nuova licenza e tassa più alta).
@@ -232,7 +257,9 @@ per i computer meno potenti.
 
 `python tests/test_smoke.py` (Playwright + Chromium headless) fa girare la simulazione per oltre 60 giorni e controlla:
 nessun errore console/pagina, elezioni del sindaco con bilancio, Libro delle Carte, Voci del borgo, indice di rinascita,
-grafici e schede dell'Osservatorio, ricarica del salvataggio nuovo e compatibilità con un salvataggio v3 senza i campi nuovi.
+manutenzione pagata ogni giorno, ronda della guardia anche di notte, furti sventati, creazioni e scoperte inattese in bottega,
+grafici e schede dell'Osservatorio, ricarica del salvataggio nuovo, compatibilità con un salvataggio v3 senza i campi nuovi
+e il caso del comune senza soldi (arretrati, allarme, bisogni che peggiorano).
 
 `originale-v1.html` è la prima versione dell'esperimento, conservata per confronto.
 I prossimi passi sono in [TODO.md](TODO.md).

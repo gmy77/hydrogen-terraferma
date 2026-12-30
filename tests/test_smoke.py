@@ -4,8 +4,10 @@
 Apre index.html in Chromium headless (Playwright), fa girare la simulazione per
 oltre 60 giorni simulati e controlla le meccaniche del comune:
 elezioni del sindaco con bilancio, Libro delle Carte, Voci del borgo,
-indice di rinascita, scheda Osservatorio «Comune», compatibilita' con un
-salvataggio v3 vecchio e ricarica del salvataggio nuovo.
+indice di rinascita, scheda Osservatorio «Comune», manutenzione e ordine
+pubblico (ronda giorno/notte, furti sventati), bottega con creazioni e
+scoperte inattese, compatibilita' con un salvataggio v3 vecchio e ricarica
+del salvataggio nuovo.
 
 Uso:
     python tests/test_smoke.py
@@ -74,6 +76,13 @@ def state(page):
           prog: w.marigoProgram,
           pop: HYDROGEN.villagers.length,
           chron: (w.chron || []).length,
+          manutPagati: w.manut ? w.manut.giorniPagati : 0,
+          manutSaltati: w.manut ? w.manut.giorniSaltati : 0,
+          furtiSventati: w.manut ? w.manut.furtiSventati : 0,
+          furtiSubiti: w.manut ? w.manut.furtiSubiti : 0,
+          oggetti: Object.values(w.oggetti || {}).reduce((s, n) => s + n, 0),
+          scoperte: (w.scoperte || []).length,
+          creazioni: (w.creazioni || []).length,
         };
     }""")
 
@@ -105,7 +114,9 @@ def run():
             if st["day"] - last_day >= 15:
                 print(f"  [nuovo] t={time.time() - t0:4.1f}s giorno={st['day']:3d} "
                       f"elezioni={st['elezioni']} carte={st['carteAtt']}/{st['carte']} "
-                      f"voci={st['voci']} indice={st['indice']} pop={st['pop']}", flush=True)
+                      f"voci={st['voci']} indice={st['indice']} pop={st['pop']} "
+                      f"manut={st['manutPagati']}/{st['manutSaltati']} furti={st['furtiSventati']}/{st['furtiSubiti']} "
+                      f"creati={st['oggetti']} scoperte={st['scoperte']}", flush=True)
                 last_day = st["day"]
             if st["day"] >= 61 or time.time() - t0 > 90:
                 break
@@ -119,6 +130,10 @@ def run():
         check(st["voci"] > 0, "nessuna voce del borgo registrata")
         check(st["indice"] is not None and 0 <= st["indice"] <= 100, f"indice non valido: {st['indice']}")
         check(st["traiett"] >= st["day"] - 2, f"traiettoria incompleta: {st['traiett']} su {st['day']} giorni")
+        check(st["manutPagati"] >= 40, f"manutenzione pagata troppo poco: {st['manutPagati']} giorni")
+        check(st["furtiSventati"] >= 2, f"la ronda non ha sventato furti: {st['furtiSventati']}")
+        check(st["oggetti"] >= 2 and st["creazioni"] >= 2, f"bottega ferma: oggetti={st['oggetti']} creazioni={st['creazioni']}")
+        check(st["scoperte"] >= 1, f"nessuna scoperta inattesa in bottega: {st['scoperte']}")
 
         det = page.evaluate("""() => {
             const w = HYDROGEN.world;
@@ -136,6 +151,12 @@ def run():
               voto: w.votoRecente,
               eval: w.marigoEval,
               chron: w.chron.map(c => c.t),
+              manutVoci: Object.keys(w.manut.voci),
+              manutEffOk: Object.values(w.manut.voci).every(v => typeof v.eff === 'number' && v.eff >= 0 && v.eff <= 1),
+              manutGiri: w.manut.ronda.giri,
+              scoperteOk: w.scoperte.every(s => ['ruota_dentata','acquedotto_legno','sapone','lume_vetro'].includes(s)),
+              creazioniOk: w.creazioni.every(c => c.nome && c.testo && c.d && (c.esito === 'creato' || c.esito === 'scoperta')),
+              evCatOk: ['manutenzione', 'guardia', 'creazione', 'invenzione'].every(k => (w.evCount[k] || 0) >= 1),
             };
         }""")
         check(all(e["candsOk"] for e in det["elez"]), "voti dei candidati non validi")
@@ -148,6 +169,14 @@ def run():
         check(any("elessero sindaco" in t for t in det["chron"]), "cronaca senza elezione del sindaco")
         check(any("Libro delle Carte" in t for t in det["chron"]), "cronaca senza Libro delle Carte")
         check(any("Bilancio del sindaco" in t for t in det["chron"]), "cronaca senza bilancio del sindaco")
+        check(det["manutVoci"] == ["acqua", "fogne", "strade", "guardia"], f"voci di manutenzione mancanti: {det['manutVoci']}")
+        check(det["manutEffOk"], "efficienza di manutenzione fuori da 0..1")
+        check(det["manutGiri"] >= 10, f"la guardia non ha girato abbastanza di ronda: {det['manutGiri']} giri")
+        check(det["scoperteOk"] and det["creazioniOk"], "scoperte o creazioni malformate")
+        check(det["evCatOk"], "nel Registro mancano categorie di manutenzione, guardia, creazioni o invenzioni")
+        check(any("manutenzione" in t.lower() for t in det["chron"]), "cronaca senza manutenzione")
+        check(any("ronda" in t or "ladri" in t for t in det["chron"]), "cronaca senza ronda o furti sventati")
+        check(any("scoprì per prova" in t for t in det["chron"]), "cronaca senza scoperte inattese")
 
         # --- interfaccia: scheda Comune e ciclo di tutte le schede ---
         page.click("#btn-comune")
@@ -160,6 +189,10 @@ def run():
             storico: document.querySelectorAll('#cm-storico tr').length,
             canvasIndice: document.querySelectorAll('#cm-indice canvas').length,
             votoRows: document.querySelectorAll('#cm-voto-list .vrow').length,
+            manutRows: document.querySelectorAll('#cm-manut .mrow').length,
+            manutSub: (document.getElementById('cm-manut-sub') || {}).textContent || '',
+            creazioni: document.querySelectorAll('#cm-creazioni .voce').length,
+            creSub: (document.getElementById('cm-cre-sub') || {}).textContent || '',
             resLine: document.getElementById('res-line').textContent,
             over: [...document.querySelectorAll('#obs-comune *')].filter(el => el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0).length,
         })""")
@@ -168,12 +201,33 @@ def run():
         check(com["carte"] >= 1 and com["voci"] >= 1 and com["storico"] >= 2, f"scheda Comune incompleta: {com}")
         check(com["canvasIndice"] == 1, "grafico indice assente nella scheda Comune")
         check(com["votoRows"] >= 2, "barre dei voti assenti nella scheda Comune")
-        check(len(com["resLine"]) > 0 and "🧭" in com["resLine"], "barra risorse senza indice di rinascita")
+        check(com["manutRows"] == 4, f"righe di manutenzione mancanti nella scheda Comune: {com['manutRows']}")
+        check("ducati" in com["manutSub"] and "furti" in com["manutSub"], f"riepilogo manutenzione incompleto: {com['manutSub']}")
+        check(com["creazioni"] >= 1 and "scoperte" in com["creSub"], f"creazioni assenti nella scheda Comune: {com}")
+        check(len(com["resLine"]) > 0 and "🧭" in com["resLine"] and "🛠" in com["resLine"], "barra risorse senza indice o manutenzione")
+        check(com["over"] == 0, f"scheda Comune con elementi che sbordano: {com['over']}")
         for tb in ["borgo", "persone", "sapere", "comune", "registro"]:
             page.click(f"#obs nav button[data-tab='{tb}']")
             page.wait_for_timeout(120)
         page.click("#obs-close")
         check(not errs, "errori console/pagina dopo le schede dell'Osservatorio: " + "; ".join(errs[:5]))
+
+        # --- la guardia fa la ronda anche di notte, con la lanterna ---
+        ronda = page.evaluate("""() => {
+            const w = HYDROGEN.world;
+            let g = HYDROGEN.villagers.find(v => v.kind === 'guard');
+            for (let i = 0; i < 300 && !w.manut.ronda.night; i++) HYDROGEN.tick(1, 0.1);
+            const notte = w.manut.ronda.night;
+            const p1 = { x: g.x, z: g.z, vis: g.visible !== false, xr: w.manut.ronda.x, zr: w.manut.ronda.z };
+            for (let i = 0; i < 6; i++) HYDROGEN.tick(1, 0.1);
+            const p2 = { x: g.x, z: g.z, vis: g.visible !== false };
+            return { notte, p1, p2, mosso: Math.hypot(p2.x - p1.x, p2.z - p1.z) > 0.05,
+                     coerente: Math.hypot(p1.x - p1.xr, p1.z - p1.zr) < 0.05 };
+        }""")
+        check(ronda["notte"], "la simulazione non e' arrivata alla notte per la ronda")
+        check(ronda["p1"]["vis"] and ronda["p2"]["vis"], "la guardia non e' visibile di notte in ronda")
+        check(ronda["mosso"], "la guardia di notte sta ferma invece di pattugliare")
+        check(ronda["coerente"], "la posizione della ronda non coincide con la guardia")
 
         # ------------------------------------------------------------------
         # 2. Salvataggi: nuovo formato e compatibilita' con un v3 vecchio
@@ -183,10 +237,11 @@ def run():
         data = json.loads(saved)
         check(data.get("v") == 3, "versione del salvataggio diversa da 3")
         ev = data.get("eco", {}).get("ev", {})
-        for k in ["marigoProgram", "marigoStart", "marigoEval", "votoRecente", "elezioni", "carte", "carteN", "voci", "traiett"]:
+        for k in ["marigoProgram", "marigoStart", "marigoEval", "votoRecente", "elezioni", "carte", "carteN", "voci", "traiett", "manut", "oggetti", "scoperte", "creazioni"]:
             check(k in ev, f"campo {k} assente nel salvataggio")
+        check(ev.get("manut", {}).get("voci", {}).get("guardia", {}).get("eff") is not None, "manutenzione non salvata")
         old = json.loads(saved)
-        for k in ["marigoProgram", "marigoStart", "marigoEval", "votoRecente", "elezioni", "carte", "carteN", "voci", "traiett", "marigoId", "marigoYear"]:
+        for k in ["marigoProgram", "marigoStart", "marigoEval", "votoRecente", "elezioni", "carte", "carteN", "voci", "traiett", "manut", "oggetti", "scoperte", "creazioni", "marigoId", "marigoYear"]:
             old["eco"]["ev"].pop(k, None)
         for h in old.get("hist", []):
             h.pop("indice", None)
@@ -206,21 +261,28 @@ def run():
         st2 = page2.evaluate("""() => { const w = HYDROGEN.world; return {
             carte: Array.isArray(w.carte), voci: Array.isArray(w.voci), elezioni: Array.isArray(w.elezioni),
             traiett: Array.isArray(w.traiett), marigo: w.marigoId, day: w.hist[w.hist.length - 1].d,
-            hasIndice: typeof w.hist[w.hist.length - 1].indice === 'number' }; }""")
+            hasIndice: typeof w.hist[w.hist.length - 1].indice === 'number',
+            manut: !!(w.manut && w.manut.voci && w.manut.voci.guardia && typeof w.manut.voci.guardia.eff === 'number'),
+            oggetti: !!w.oggetti && typeof w.oggetti === 'object',
+            scoperte: Array.isArray(w.scoperte), creazioni: Array.isArray(w.creazioni) }; }""")
         check(st2["carte"] and st2["voci"] and st2["elezioni"] and st2["traiett"], f"campi nuovi non inizializzati caricando un v3 vecchio: {st2}")
+        check(st2["manut"] and st2["oggetti"] and st2["scoperte"] and st2["creazioni"], f"manutenzione o bottega non inizializzate col v3 vecchio: {st2}")
         check(st2["day"] >= 1, "giorno perso caricando il v3 vecchio")
         page2.evaluate("() => { HYDROGEN.setSpeed(20); }")
         advance(page2, 480)
         st2b = state(page2)
         check(st2b["day"] >= st2["day"] + 8, f"il v3 vecchio non avanza: giorno {st2b['day']}")
         check(st2b["elezioni"] >= 1 and st2b["voci"] > 0 and st2b["indice"] is not None, f"meccaniche non riprese dal v3 vecchio: {st2b}")
+        check(st2b["manutPagati"] >= 1, f"manutenzione non pagata dopo il v3 vecchio: {st2b['manutPagati']}")
         page2.click("#btn-comune")
         page2.wait_for_timeout(300)
         ui2 = page2.evaluate("""() => ({
             tiles: [...document.querySelectorAll('#obs-comune .tile b')].map(e => e.textContent),
             storico: document.querySelectorAll('#cm-storico tr').length,
-            canvas: document.querySelectorAll('#cm-indice canvas').length })""")
+            canvas: document.querySelectorAll('#cm-indice canvas').length,
+            manutRows: document.querySelectorAll('#cm-manut .mrow').length })""")
         check(all(t.strip() not in ("", "–", "—") for t in ui2["tiles"]) and ui2["storico"] >= 1 and ui2["canvas"] == 1, f"scheda Comune vuota dopo il v3 vecchio: {ui2}")
+        check(ui2["manutRows"] == 4, f"sezione manutenzione assente dopo il v3 vecchio: {ui2}")
         page2.click("#obs-close")
         page2.click("#btn-obs")
         page2.wait_for_timeout(200)
@@ -247,6 +309,45 @@ def run():
         check(st3["carte"] >= 1 and st3["elez"] >= 1 and st3["voci"] >= 1 and st3["day"] >= 2, f"salvataggio nuovo non ricaricato bene: {st3}")
         page3.close()
         check(not errs3, "errori console/pagina ricaricando il save nuovo: " + "; ".join(errs3[:5]))
+
+        # ------------------------------------------------------------------
+        # 3. Comune senza soldi: la manutenzione resta in arretrato e peggiora
+        # ------------------------------------------------------------------
+        ctx4 = browser.new_context(viewport={"width": 1280, "height": 720})
+        page4 = ctx4.new_page()
+        page4.add_init_script(STUB_GL)
+        errs4 = []
+        attach_errors(page4, errs4, "comune povero: ")
+        page4.goto(URL_NEW)
+        wait_game(page4)
+        delta = page4.evaluate("""() => {
+            const w = HYDROGEN.world;
+            HYDROGEN.setSpeed(20);
+            w.cassa = -50;
+            for (const k of Object.keys(w.manut.voci)) { w.manut.voci[k].eff = 0.5; w.manut.voci[k].arretrato = 0; }
+            HYDROGEN.need.acqua = 20; HYDROGEN.need.salute = 20;
+            const d0 = w.hist[w.hist.length - 1].d;
+            for (let i = 0; i < 600; i++) {
+                const a0 = HYDROGEN.need.acqua, s0 = HYDROGEN.need.salute;
+                HYDROGEN.tick(1, 0.1);
+                if (w.hist[w.hist.length - 1].d !== d0) {
+                    return { dAcqua: HYDROGEN.need.acqua - a0, dSalute: HYDROGEN.need.salute - s0 };
+                }
+            }
+            return { dAcqua: 0, dSalute: 0 };
+        }""")
+        advance(page4, 144)   # ~3 giorni simulati
+        pov = page4.evaluate("""() => { const w = HYDROGEN.world; return {
+            saltati: w.manut.giorniSaltati, eff: w.manut.voci.guardia.eff, arretrato: w.manut.voci.guardia.arretrato,
+            acqua: HYDROGEN.need.acqua, allarme: w.manut.voci.guardia.allarme,
+            chron: w.chron.map(c => c.t).join(' | ') }; }""")
+        check(pov["saltati"] >= 2, f"manutenzione non andata in arretrato senza cassa: {pov}")
+        check(pov["eff"] < 0.8 and pov["arretrato"] > 0, f"efficienza non calata senza pagamento: {pov}")
+        check(pov["allarme"], "nessun allarme per manutenzione trascurata")
+        check("Manutenzione trascurata" in pov["chron"] and "manutenzione" in pov["chron"].lower(), "cronaca senza allarme di manutenzione")
+        check(delta["dAcqua"] > 1 and delta["dSalute"] > 1, f"i bisogni non peggiorano con la manutenzione trascurata: {delta}")
+        check(not errs4, "errori console/pagina col comune povero: " + "; ".join(errs4[:5]))
+        page4.close()
 
         browser.close()
     print(f"OK: test di fumo superati in {time.time() - t0:.1f}s")
