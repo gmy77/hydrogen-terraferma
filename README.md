@@ -70,6 +70,9 @@ Il pulsante **📊 Osservatorio** (o `index.html#osservatorio`) apre una pagina 
   **simulazione di 1000 vite possibili** da oggi, con probabilità di essere vivo a ogni età, età attesa alla morte,
   rischio di morire entro un anno e probabilità di sposarsi o avere un figlio.
 - **Sapere:** come si diffonde ogni regola nel tempo, chi l'ha scoperta per primo e quanti la sanno oggi.
+- **Desideri** (anche dal pulsante **🙏 Desideri**): i desideri del borgo pregati oggi — quota in percentuale, fedeli, fervore medio —
+  con il pulsante **✨ Concedi grazia** per esaudire il desiderio del borgo (una grazia al giorno), lo storico delle grazie concesse
+  e il confronto onesto fra preghiere naturali e grazie.
 - **Comune** (anche dal pulsante **🎖 Comune**): il sindaco in carica e il suo programma, l'**indice di rinascita** nel tempo,
   l'ultima elezione con i voti di ogni candidato, il **Libro delle Carte** (carte attive, bocciate, sciolte, firmatari, rispetto e multe),
   le **voci del borgo** (che cosa si dicono i paesani), lo storico delle elezioni con il bilancio di ogni mandato e la sezione
@@ -120,13 +123,26 @@ Dalla scheda di un paesano nel borgo, il pulsante **📊 Scheda completa** apre 
 
 - Ogni mattina le campane chiamano alla **messa**: quasi tutto il paese entra in chiesa, e sopra la facciata si legge quanti fedeli ci sono.
 - Chi arriva dalla città sul mare può essere cristiano di **rito greco** (la comunità greca di Venezia era numerosa): stesso Dio, altro rito, prega in casa.
-- Quando il borgo è in difficoltà (sete, febbri, fame, paura) i più devoti **pregano** perché il bisogno passi. Pregare dà **conforto** (un po' di energia).
+- Ogni giorno (non solo nelle difficoltà) i fedeli **pregano per ciò che più pesa al borgo**: acqua, cibo, salute, riparo, sicurezza.
+  Il bisogno più urgente ha più probabilità di raccogliere preghiere, ma non tutti pregano per la stessa cosa: nasce così la
+  distribuzione dei **desideri del giorno**. Pregare dà **conforto** (un po' di energia).
+- **Desideri del borgo e grazie.** Alla messa delle 9 il cartello sopra la chiesa mostra anche il desiderio più sentito con la sua percentuale.
+  Nella pagina **🙏 Desideri** dell'Osservatorio si leggono i desideri del giorno — quota delle preghiere (in percentuale), numero di fedeli,
+  fervore medio — e il desiderio più sentito. Quando un desiderio raccoglie almeno il **50%** delle preghiere, con almeno **5 fedeli** e
+  fervore medio di almeno **45%**, il borgo è unito e chi osserva può **concedere una grazia** (una al giorno):
+  - **Acqua** (pioggia per i campi / acqua buona al pozzo): piove per due giorni e il bisogno d'acqua cala di 32;
+  - **Cibo** (pane per il borgo / raccolto abbondante): il bisogno di cibo cala di 35;
+  - **Salute** (fine della peste / salute per i malati): il bisogno di salute cala di 35 e, se c'è la peste, tutti i malati guariscono e la peste finisce;
+  - **Sicurezza** (protezione da ladri e paure): il bisogno di sicurezza cala di 32 e per due notti la guardia veglia senza fallo;
+  - **Riparo** (tetti saldi contro le intemperie): il bisogno di riparo cala di 32.
+  Ogni grazia finisce in cronaca e nel Registro (categoria **Grazia**), alza di un po' la fede di chi pregava e compare nello storico.
 - **Ricevono risposta?** Un mese dopo si controlla se quel bisogno è calato e, per confronto, quanto spesso calano i bisogni negli stessi periodi.
   Chi si sente esaudito si rafforza nella fede, chi no a volte dubita; la predica, le feste e la comunità riportano piano la fede verso la media del tempo.
-- La scheda della **chiesa** mostra chi officia, battesimi, nozze e funerali, i fedeli alla messa, i più devoti e il confronto delle preghiere;
-  nell'Osservatorio ci sono i grafici «Fedeli alla messa» e «Preghiere e risposte».
+  Le preghiere esaudite **per grazia** sono contate a parte e restano **fuori** dalle statistiche naturali.
+- La scheda della **chiesa** mostra chi officia, battesimi, nozze e funerali, i fedeli alla messa, i più devoti, il desiderio di oggi e il confronto delle preghiere;
+  nell'Osservatorio ci sono i grafici «Fedeli alla messa» e «Preghiere e risposte» e la pagina «Desideri».
 - Nella simulazione **non c'è un intervento divino programmato**: ciò che accade dipende dal tempo, dal lavoro e dal caso.
-  Se ci sia una risposta, come nella vita, resta una questione di fede.
+  Le grazie sono interventi espliciti di chi guarda il borgo, annotati e tenuti distinti. Se ci sia una risposta, come nella vita, resta una questione di fede.
 
 ## Eventi storici: la città sul mare, la peste, la carestia, le piene, il mais
 
@@ -272,8 +288,9 @@ per i computer meno potenti.
 nessun errore console/pagina, elezioni del sindaco con bilancio, Libro delle Carte, Voci del borgo, indice di rinascita,
 manutenzione pagata ogni giorno, ronda della guardia anche di notte, furti sventati, creazioni e scoperte inattese in bottega,
 ricette nuove, scoperte a catena con i loro requisiti, mastro visibile al banco in piazza e programma del sindaco che orienta la bottega,
-grafici e schede dell'Osservatorio, ricarica del salvataggio nuovo, compatibilità con un salvataggio v3 senza i campi nuovi
-e il caso del comune senza soldi (arretrati, allarme, bisogni che peggiorano).
+desideri del borgo (distribuzione delle preghiere in percentuale, soglie di quorum, grazie concesse con i loro effetti, cooldown,
+statistiche naturali tenute separate), grafici e schede dell'Osservatorio (compresa la pagina Desideri), ricarica del salvataggio nuovo,
+compatibilità con un salvataggio v3 senza i campi nuovi e il caso del comune senza soldi (arretrati, allarme, bisogni che peggiorano).
 
 `originale-v1.html` è la prima versione dell'esperimento, conservata per confronto.
 I prossimi passi sono in [TODO.md](TODO.md).

@@ -116,6 +116,21 @@ Ogni evento mette alla prova il sapere accumulato: chi è preparato passa, chi n
       la cronaca racconta la spinta del sindaco; il sindaco può proporre la **Carta della bottega** nel Libro delle Carte
       (si rispetta se tra un controllo e l'altro il banco fabbrica qualcosa; se resta ferma due controlli, si scioglie)
 
+## ✅ 11. Preghiere, desideri del borgo e grazie (fatto, 31/12/2026)
+
+- [x] **Preghiere diverse giorno per giorno**: ogni fedele prega per ciò che più sente (peso del bisogno, stagione, peste, pioggia),
+      non tutti per lo stesso bisogno; il cartello della messa mostra il desiderio più sentito con la percentuale
+- [x] **Pagina 🙏 Desideri** nell'Osservatorio (pulsante in alto e scheda): quota in percentuale, fedeli, fervore medio, barre,
+      soglie per il «desiderio del borgo» (≥50% delle preghiere, ≥5 fedeli, fervore ≥45%)
+- [x] **✨ Concedi grazia** (una al giorno): acqua → pioggia per due giorni e bisogno −32; cibo → −35; salute → −35 e, con la peste,
+      guarigione di tutti i malati e fine della peste; sicurezza → −32 e guardia senza fallo per due notti; riparo → −32
+- [x] Grazie in cronaca e nel Registro (categoria **Grazia**), storico nella pagina Desideri, fede in più per chi pregava,
+      preghiere esaudite per grazia contate a parte e **fuori** dalle statistiche naturali
+- [x] Salvataggio v3 retrocompatibile (grazie, graziaUltima, graziaPioggia, graziaGuardia, prayStats.granted)
+- [ ] Nuovi desideri (giustizia, festa, lavoro), grazie più articolate e controindicazioni (una grazia non sempre fa solo bene)
+- [ ] Processione o ringraziamento in chiesa dopo una grazia, con effetti su fede e comunità
+- [ ] Pellegrinaggi e voti del borgo quando un desiderio resta a lungo senza risposta
+
 ## 8. Note tecniche
 
 - [ ] Il file `index.html` è ormai di circa 6900 righe: valutare se dividerlo in più file mantenendo la pubblicazione semplice su GitHub Pages

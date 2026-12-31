@@ -7,6 +7,7 @@ elezioni del sindaco con bilancio, Libro delle Carte, Voci del borgo,
 indice di rinascita, scheda Osservatorio «Comune», manutenzione e ordine
 pubblico (ronda giorno/notte, furti sventati), bottega con creazioni,
 scoperte inattese a catena e mastro visibile al banco in piazza,
+desideri del borgo (preghiere in percentuale, grazia concessa e pagina dedicata),
 compatibilita' con un salvataggio v3 vecchio e ricarica del salvataggio nuovo.
 
 Uso:
@@ -208,7 +209,7 @@ def run():
         check(com["creazioni"] >= 1 and "scoperte" in com["creSub"] and "bottega" in com["creSub"], f"creazioni assenti nella scheda Comune: {com}")
         check(len(com["resLine"]) > 0 and "🧭" in com["resLine"] and "🛠" in com["resLine"], "barra risorse senza indice o manutenzione")
         check(com["over"] == 0, f"scheda Comune con elementi che sbordano: {com['over']}")
-        for tb in ["borgo", "persone", "sapere", "comune", "registro"]:
+        for tb in ["borgo", "persone", "sapere", "comune", "desideri", "registro"]:
             page.click(f"#obs nav button[data-tab='{tb}']")
             page.wait_for_timeout(120)
         page.click("#obs-close")
@@ -242,9 +243,15 @@ def run():
         for k in ["marigoProgram", "marigoStart", "marigoEval", "votoRecente", "elezioni", "carte", "carteN", "voci", "traiett", "manut", "oggetti", "scoperte", "creazioni"]:
             check(k in ev, f"campo {k} assente nel salvataggio")
         check(ev.get("manut", {}).get("voci", {}).get("guardia", {}).get("eff") is not None, "manutenzione non salvata")
+        for k in ["grazie", "graziaUltima"]:
+            check(k in data.get("eco", {}), f"campo {k} (desideri e grazie) assente nel salvataggio")
+        check("granted" in data.get("eco", {}).get("prayStats", {}), "contatore grazie assente nelle statistiche delle preghiere")
         old = json.loads(saved)
         for k in ["marigoProgram", "marigoStart", "marigoEval", "votoRecente", "elezioni", "carte", "carteN", "voci", "traiett", "manut", "oggetti", "scoperte", "creazioni", "marigoId", "marigoYear"]:
             old["eco"]["ev"].pop(k, None)
+        for k in ["grazie", "graziaUltima", "graziaPioggia", "graziaGuardia"]:
+            old["eco"].pop(k, None)
+        old["eco"].get("prayStats", {}).pop("granted", None)
         for h in old.get("hist", []):
             h.pop("indice", None)
             h.pop("carte", None)
@@ -266,9 +273,13 @@ def run():
             hasIndice: typeof w.hist[w.hist.length - 1].indice === 'number',
             manut: !!(w.manut && w.manut.voci && w.manut.voci.guardia && typeof w.manut.voci.guardia.eff === 'number'),
             oggetti: !!w.oggetti && typeof w.oggetti === 'object',
-            scoperte: Array.isArray(w.scoperte), creazioni: Array.isArray(w.creazioni) }; }""")
+            scoperte: Array.isArray(w.scoperte), creazioni: Array.isArray(w.creazioni),
+            grazie: Array.isArray(w.grazie), graziaUltima: typeof w.graziaUltima === 'number',
+            desideri: !!(w.desideri && Array.isArray(w.desideri.items)),
+            granted: typeof w.prayStats.granted === 'number' }; }""")
         check(st2["carte"] and st2["voci"] and st2["elezioni"] and st2["traiett"], f"campi nuovi non inizializzati caricando un v3 vecchio: {st2}")
         check(st2["manut"] and st2["oggetti"] and st2["scoperte"] and st2["creazioni"], f"manutenzione o bottega non inizializzate col v3 vecchio: {st2}")
+        check(st2["grazie"] and st2["graziaUltima"] and st2["desideri"] and st2["granted"], f"desideri o grazie non inizializzati col v3 vecchio: {st2}")
         check(st2["day"] >= 1, "giorno perso caricando il v3 vecchio")
         page2.evaluate("() => { HYDROGEN.setSpeed(20); }")
         advance(page2, 480)
@@ -463,6 +474,184 @@ def run():
               f"Carta della bottega non proposta dal sindaco: {cb}")
         page5.close()
         check(not errs5, "errori console/pagina nella bottega: " + "; ".join(errs5[:5]))
+
+        # ------------------------------------------------------------------
+        # 5. Preghiere, desideri del borgo e grazie concesse
+        # ------------------------------------------------------------------
+        ctx6 = browser.new_context(viewport={"width": 1280, "height": 720})
+        page6 = ctx6.new_page()
+        page6.add_init_script(STUB_GL)
+        errs6 = []
+        attach_errors(page6, errs6, "desideri: ")
+        page6.goto(URL_NEW)
+        wait_game(page6)
+        page6.evaluate("() => { HYDROGEN.setSpeed(20); HYDROGEN.tick(1, 0.1); }")
+        des = page6.evaluate("""() => {
+            const w = HYDROGEN.world, need = HYDROGEN.need, D = HYDROGEN.desideri;
+            const day = HYDROGEN.clock().day;
+            const ad = HYDROGEN.villagers.filter(v => v.age >= 12);
+            // 1) preghiere naturali di oggi: ogni fedele prega per cio' che sente, non tutti per lo stesso bisogno
+            w.prayers = []; w.ctrl = []; w.grazie = []; w.graziaUltima = -1; w.graziaPioggia = null; w.graziaGuardia = null;
+            w.prayStats = { prayed: 0, answered: 0, ctrl: 0, ctrlOk: 0, granted: 0 };
+            need.acqua = 70; need.cibo = 80; need.salute = 75; need.riparo = 65; need.sicurezza = 60;
+            for (const v of ad) v.faith = 0.9;
+            D.daily();
+            const nat = { items: w.desideri.items.map(i => ({ need: i.need, n: i.n, quota: i.quota, fede: i.fede })),
+                total: w.desideri.total, sumQ: w.desideri.items.reduce((s, i) => s + i.quota, 0), fer: w.desideri.fervore };
+            // 2) casi costruiti a mano: si parte sempre da preghiere di oggi pulite
+            const mk = (spec) => {
+                w.prayers = [];
+                let i = 0;
+                for (const [needId, n, faith] of spec) {
+                    for (let k = 0; k < n; k++) {
+                        const v = ad[i % ad.length]; i++;
+                        v.faith = faith;
+                        w.prayers.push({ who: v.id, need: needId, day, start: need[needId] });
+                    }
+                }
+                return D.aggiorna();
+            };
+            const diviso = mk([['cibo', 6, 0.8], ['acqua', 6, 0.8], ['sicurezza', 6, 0.8]]);
+            const rDiviso = D.concedi('cibo');
+            const pochi = mk([['cibo', 4, 0.8], ['acqua', 1, 0.8]]);
+            const rPochi = D.concedi('cibo');
+            const tiepido = mk([['cibo', 6, 0.3], ['acqua', 1, 0.3]]);
+            const rTiepido = D.concedi('cibo');
+            // 3) desiderio del borgo pronto: 8 fedeli su 10 per il cibo, fede alta
+            need.cibo = 90; need.acqua = 85; need.salute = 85; need.riparo = 85; need.sicurezza = 85;
+            const pronto = mk([['cibo', 8, 0.8], ['acqua', 2, 0.8]]);
+            const rCibo = D.concedi('cibo');
+            const dopoCibo = JSON.parse(JSON.stringify({ D: w.desideri, grazie: w.grazie, cibo: need.cibo, ultima: w.graziaUltima }));
+            // 4) cooldown: una seconda grazia nello stesso giorno non si concede
+            mk([['acqua', 9, 0.8]]);
+            const rCooldown = D.concedi('acqua');
+            // 5) acqua: pioggia in grazia per due giorni e bisogno in calo
+            w.graziaUltima = -1; need.acqua = 90;
+            mk([['acqua', 9, 0.8]]);
+            const rAcqua = D.concedi('acqua');
+            HYDROGEN.tick(1, 0.1);
+            const dopoAcqua = { acqua: need.acqua, pioggia: w.graziaPioggia, weather: HYDROGEN.clock().weather };
+            // 6) sicurezza: guardia senza fallo per due notti
+            w.graziaUltima = -1; need.sicurezza = 90;
+            mk([['sicurezza', 9, 0.8]]);
+            const rSic = D.concedi('sicurezza');
+            const dopoSic = { sicurezza: need.sicurezza, guardia: w.graziaGuardia };
+            // 7) salute con la peste: i malati guariscono e la peste finisce alla giornata
+            w.graziaUltima = -1;
+            HYDROGEN.ev.startPlague('Prova:');
+            const malatiPrima = HYDROGEN.villagers.filter(v => v.sick).length;
+            need.salute = 90;
+            mk([['salute', 9, 0.8]]);
+            const rSalute = D.concedi('salute');
+            const malatiDopo = HYDROGEN.villagers.filter(v => v.sick).length;
+            const pesteGrazia = !!(w.plague && w.plague.grazia);
+            // 8) le preghiere esaudite per grazia restano fuori dalle statistiche naturali
+            w.prayStats = { prayed: 0, answered: 0, ctrl: 0, ctrlOk: 0, granted: 0 };
+            let graceOra = 0;
+            for (const p of w.prayers) if (p.grace) { p.day = day - 2; graceOra++; }
+            D.daily();
+            const stats = JSON.parse(JSON.stringify(w.prayStats));
+            // 9) ripristino: un desiderio pronto per il controllo dell'interfaccia
+            w.graziaUltima = -1; w.grazie = []; w.prayStats.granted = 0;
+            need.cibo = 90;
+            mk([['cibo', 9, 0.85], ['riparo', 1, 0.85]]);
+            D.aggiorna();
+            return { nat, diviso: { pronto: diviso.pronto, items: diviso.items.length, top: diviso.top },
+                rDiviso, pochi: { pronto: pochi.pronto, r: rPochi }, tiepido: { pronto: tiepido.pronto, r: rTiepido },
+                pronto: { pronto: pronto.pronto, quota: pronto.items[0].quota, n: pronto.items[0].n, fede: pronto.items[0].fede, r: rCibo },
+                dopoCibo, rCooldown, rAcqua, dopoAcqua, rSic, dopoSic,
+                salute: { ok: rSalute.ok, malatiPrima, malatiDopo, pesteGrazia, plagueNull: w.plague === null },
+                stats, graceOra, day, thanks: w.grazie.length,
+                chron: w.chron.slice(0, 6).map(c => c.t) };
+        }""")
+        check(des["nat"]["total"] >= 8, f"pochi fedeli pregano nel giorno di prova: {des['nat']}")
+        check(len(des["nat"]["items"]) >= 2, f"le preghiere non si distribuiscono tra i desideri: {des['nat']}")
+        check(90 <= des["nat"]["sumQ"] <= 110, f"le percentuali dei desideri non tornano a 100: {des['nat']}")
+        check(des["diviso"]["pronto"] is None and not des["rDiviso"]["ok"] and "50%" in des["rDiviso"].get("why", ""),
+              f"grazia concessa senza desiderio unito del borgo: {des['diviso']} {des['rDiviso']}")
+        check(not des["pochi"]["r"]["ok"] and "fedeli" in des["pochi"]["r"].get("why", "").lower(),
+              f"grazia concessa con troppo pochi fedeli: {des['pochi']}")
+        check(not des["tiepido"]["r"]["ok"] and "fervore" in des["tiepido"]["r"].get("why", "").lower(),
+              f"grazia concessa con fervore tiepido: {des['tiepido']}")
+        check(des["pronto"]["pronto"] == "cibo" and des["pronto"]["quota"] >= 50 and des["pronto"]["n"] >= 5 and des["pronto"]["fede"] >= 45,
+              f"desiderio del borgo pronto non riconosciuto: {des['pronto']}")
+        check(des["pronto"]["r"]["ok"], f"grazia non concessa al desiderio pronto: {des['pronto']['r']}")
+        check(des["dopoCibo"]["cibo"] <= 55, f"la grazia del cibo non ha sfamato il borgo: {des['dopoCibo']['cibo']}")
+        check(len(des["dopoCibo"]["grazie"]) == 1 and des["dopoCibo"]["grazie"][0]["need"] == "cibo"
+              and des["dopoCibo"]["ultima"] == des["day"], f"grazia non registrata: {des['dopoCibo']}")
+        check(not des["rCooldown"]["ok"] and "già" in des["rCooldown"].get("why", ""),
+              f"seconda grazia concessa nello stesso giorno: {des['rCooldown']}")
+        check(des["rAcqua"]["ok"] and des["dopoAcqua"]["acqua"] <= 58 and des["dopoAcqua"]["pioggia"] == des["day"] + 1
+              and des["dopoAcqua"]["weather"] == 2, f"grazia dell'acqua senza pioggia o calo: {des['rAcqua']} {des['dopoAcqua']}")
+        check(des["rSic"]["ok"] and des["dopoSic"]["sicurezza"] <= 58 and des["dopoSic"]["guardia"] == des["day"] + 1,
+              f"grazia della sicurezza senza effetto o veglia: {des['rSic']} {des['dopoSic']}")
+        check(des["salute"]["ok"] and des["salute"]["malatiPrima"] >= 1 and des["salute"]["malatiDopo"] == 0
+              and des["salute"]["pesteGrazia"] and not des["salute"]["plagueNull"],
+              f"la grazia della salute non ha guarito i malati: {des['salute']}")
+        check(des["stats"]["granted"] == des["graceOra"] and des["graceOra"] >= 9 and des["stats"]["prayed"] == 0
+              and des["stats"]["answered"] == 0,
+              f"le preghiere esaudite per grazia entrano nelle statistiche naturali: {des['stats']} grace={des['graceOra']}")
+        check(not errs6, "errori console/pagina nella logica dei desideri: " + "; ".join(errs6[:5]))
+
+        page6.click("#btn-desideri")
+        page6.wait_for_timeout(400)
+        dui = page6.evaluate("""() => {
+            const sec = document.getElementById('obs-desideri');
+            return {
+                on: sec.classList.contains('on'),
+                tiles: [...sec.querySelectorAll('.tile b')].map(e => e.textContent),
+                des: sec.querySelectorAll('.des').length,
+                pronto: sec.querySelectorAll('.des.ready').length,
+                btns: sec.querySelectorAll('.btn-grazia').length,
+                abilitati: [...sec.querySelectorAll('.btn-grazia')].filter(b => !b.disabled).map(b => b.dataset.grazia),
+                grazie: sec.querySelectorAll('#ds-grazie .voce').length,
+                txt: sec.innerText,
+                over: [...sec.querySelectorAll('*')].filter(el => el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0).length,
+            };
+        }""")
+        check(dui["on"], "la scheda Desideri non si e' aperta col pulsante in alto")
+        check(all(t.strip() not in ("", "–", "—") for t in dui["tiles"]), f"tile dei Desideri vuote: {dui['tiles']}")
+        check(dui["pronto"] == 1 and dui["abilitati"] == ["cibo"] and dui["btns"] >= 2,
+              f"pulsante «Concedi grazia» non abilitato solo per il desiderio del borgo: {dui}")
+        check(dui["over"] == 0, f"scheda Desideri con elementi che sbordano: {dui['over']}")
+        page6.click("#ds-list .btn-grazia:not([disabled])")
+        page6.wait_for_timeout(300)
+        dui2 = page6.evaluate("""() => {
+            const w = HYDROGEN.world, sec = document.getElementById('obs-desideri');
+            return { grazie: w.grazie.length, granted: w.prayStats.granted, abilitati: sec.querySelectorAll('.btn-grazia:not([disabled])').length,
+                storia: sec.querySelectorAll('#ds-grazie .voce').length, pronto: sec.querySelectorAll('.des.ready').length,
+                cibo: HYDROGEN.need.cibo, txt: sec.innerText,
+                chron: w.chron.slice(0, 3).map(c => c.t) };
+        }""")
+        check(dui2["grazie"] == 1 and dui2["cibo"] <= 55 and dui2["abilitati"] == 0,
+              f"il pulsante «Concedi grazia» non ha esaudito il desiderio: {dui2}")
+        check(dui2["storia"] >= 1 and dui2["pronto"] == 1, f"storico delle grazie o riquadro esaudito mancanti: {dui2}")
+        check(any("Una grazia fu concessa" in t for t in dui2["chron"]), "cronaca senza grazia concessa")
+        check("esaudito oggi" in dui2["txt"] or "Pane per il borgo" in dui2["txt"], "scheda Desideri senza il desiderio esaudito")
+        # il salvataggio automatico (ogni ~8 s di gioco) conserva le grazie concesse
+        page6.click("#obs-close")
+        page6.wait_for_timeout(150)
+        page6.evaluate("() => { for (let i = 0; i < 90; i++) HYDROGEN.tick(1, 0.1); }")
+        saved6 = page6.evaluate("(k) => localStorage.getItem(k)", SAVE_KEY)
+        check(saved6, "salvataggio automatico assente dopo la grazia")
+        eco6 = json.loads(saved6)["eco"]
+        check(isinstance(eco6.get("grazie"), list) and len(eco6["grazie"]) == 1 and eco6.get("graziaUltima") == des["day"],
+              f"grazie concesse non salvate: {eco6.get('grazie')} ultima={eco6.get('graziaUltima')}")
+        check(not errs6, "errori console/pagina nella scheda Desideri: " + "; ".join(errs6[:5]))
+        page6.close()
+        # ricarica: la grazia concessa resta nel salvataggio
+        page7 = ctx6.new_page()
+        page7.add_init_script(STUB_GL)
+        errs7 = []
+        attach_errors(page7, errs7, "ricarica desideri: ")
+        page7.goto(URL_SAVE)
+        wait_game(page7)
+        st7 = page7.evaluate("""() => { const w = HYDROGEN.world; return {
+            grazie: (w.grazie || []).length, ultima: w.graziaUltima, desideri: !!(w.desideri && Array.isArray(w.desideri.items)),
+            giorno: HYDROGEN.clock().day }; }""")
+        check(st7["grazie"] == 1 and st7["desideri"] and st7["giorno"] >= 2, f"grazie perse ricaricando il salvataggio: {st7}")
+        page7.close()
+        check(not errs7, "errori console/pagina ricaricando le grazie: " + "; ".join(errs7[:5]))
 
         browser.close()
     print(f"OK: test di fumo superati in {time.time() - t0:.1f}s")
