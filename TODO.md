@@ -116,20 +116,27 @@ Ogni evento mette alla prova il sapere accumulato: chi è preparato passa, chi n
       la cronaca racconta la spinta del sindaco; il sindaco può proporre la **Carta della bottega** nel Libro delle Carte
       (si rispetta se tra un controllo e l'altro il banco fabbrica qualcosa; se resta ferma due controlli, si scioglie)
 
-## ✅ 11. Preghiere, desideri del borgo e grazie (fatto, 31/12/2026)
+## ✅ 11. Preghiere, desideri del borgo, provvista, rovesci e Bibbia in volgare (fatto, 31/12/2026)
 
 - [x] **Preghiere diverse giorno per giorno**: ogni fedele prega per ciò che più sente (peso del bisogno, stagione, peste, pioggia),
       non tutti per lo stesso bisogno; il cartello della messa mostra il desiderio più sentito con la percentuale
 - [x] **Pagina 🙏 Desideri** nell'Osservatorio (pulsante in alto e scheda): quota in percentuale, fedeli, fervore medio, barre,
-      soglie per il «desiderio del borgo» (≥50% delle preghiere, ≥5 fedeli, fervore ≥45%)
-- [x] **✨ Concedi grazia** (una al giorno): acqua → pioggia per due giorni e bisogno −32; cibo → −35; salute → −35 e, con la peste,
-      guarigione di tutti i malati e fine della peste; sicurezza → −32 e guardia senza fallo per due notti; riparo → −32
-- [x] Grazie in cronaca e nel Registro (categoria **Grazia**), storico nella pagina Desideri, fede in più per chi pregava,
-      preghiere esaudite per grazia contate a parte e **fuori** dalle statistiche naturali
-- [x] Salvataggio v3 retrocompatibile (grazie, graziaUltima, graziaPioggia, graziaGuardia, prayStats.granted)
-- [ ] Nuovi desideri (giustizia, festa, lavoro), grazie più articolate e controindicazioni (una grazia non sempre fa solo bene)
-- [ ] Processione o ringraziamento in chiesa dopo una grazia, con effetti su fede e comunità
-- [ ] Pellegrinaggi e voti del borgo quando un desiderio resta a lungo senza risposta
+      soglie per il «desiderio del borgo» (≥50% delle preghiere, ≥5 fedeli, fervore ≥45%), lettura del giorno e «parte del borgo»
+- [x] **Provvista automatica** (una al giorno, nessun pulsante da premere): quando il borgo prega unito e fa la sua parte
+      (manutenzione, opere, cassa, paci) il bisogno cala da sé; in cronaca come fatto ordinario e fuori dalle statistiche naturali
+- [x] **Otto desideri**: acqua, cibo, salute, sicurezza, riparo + **giustizia** (liti e risse), **festa** (giorni senza festa, stanchezza),
+      **lavoro** (cassa vuota, cantiere fermo, inverno), con bisogni e pesi propri
+- [x] **Controindicazioni** (il rovescio di ogni provvista, scritto nella scheda prima che accada): acqua → riparo +6, legna −2;
+      cibo → salute +4 (topi); salute → malocchio +0.06, energia −8; sicurezza → pregiudizio +0.04; riparo → legna −3, sicurezza +3;
+      giustizia → relazioni −0.2 fra i litiganti; festa → cibo +8, cassa −2 e rissa possibile; lavoro → energia −10, fede −0.01, infortunio possibile
+- [x] **Bibbia in volgare in gioco** (pulsante 📖 Bibbia, scheda della chiesa, pagina Desideri): Comandamenti, Salmi, Vangeli e storie
+      dei santi legati agli otto temi; **lettura del giorno** scelta dal parroco vicino al bisogno (in peste San Rocco), che guida la sua
+      preghiera e viene citata dai paesani nelle voci del borgo
+- [x] Provviste e rovesci in cronaca e nel Registro (categoria **Provvista**), storico nella pagina Desideri, fede in più per chi pregava,
+      preghiere andate a buon fine con la provvista contate a parte e **fuori** dalle statistiche naturali; rimossi «Concedi grazia» e i ringraziamenti
+- [x] Salvataggio v3 retrocompatibile (grazie, graziaUltima, graziaPioggia, graziaGuardia, prayStats.granted + ultimaFesta, festaProvvidenza, lettura)
+- [ ] Pellegrinaggi e voti del borgo quando un desiderio resta a lungo senza risposta (niente processioni di ringraziamento: la provvista è un fatto ordinario)
+- [ ] Più passi della Bibbia in volgare e commenti del parroco legati alla cronaca del borgo (peste, piena, carestia)
 
 ## 8. Note tecniche
 

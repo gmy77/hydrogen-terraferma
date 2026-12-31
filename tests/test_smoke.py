@@ -243,13 +243,13 @@ def run():
         for k in ["marigoProgram", "marigoStart", "marigoEval", "votoRecente", "elezioni", "carte", "carteN", "voci", "traiett", "manut", "oggetti", "scoperte", "creazioni"]:
             check(k in ev, f"campo {k} assente nel salvataggio")
         check(ev.get("manut", {}).get("voci", {}).get("guardia", {}).get("eff") is not None, "manutenzione non salvata")
-        for k in ["grazie", "graziaUltima"]:
-            check(k in data.get("eco", {}), f"campo {k} (desideri e grazie) assente nel salvataggio")
+        for k in ["grazie", "graziaUltima", "ultimaFesta", "festaProvvidenza", "lettura"]:
+            check(k in data.get("eco", {}), f"campo {k} (desideri, provvista e lettura) assente nel salvataggio")
         check("granted" in data.get("eco", {}).get("prayStats", {}), "contatore grazie assente nelle statistiche delle preghiere")
         old = json.loads(saved)
         for k in ["marigoProgram", "marigoStart", "marigoEval", "votoRecente", "elezioni", "carte", "carteN", "voci", "traiett", "manut", "oggetti", "scoperte", "creazioni", "marigoId", "marigoYear"]:
             old["eco"]["ev"].pop(k, None)
-        for k in ["grazie", "graziaUltima", "graziaPioggia", "graziaGuardia"]:
+        for k in ["grazie", "graziaUltima", "graziaPioggia", "graziaGuardia", "ultimaFesta", "festaProvvidenza", "lettura"]:
             old["eco"].pop(k, None)
         old["eco"].get("prayStats", {}).pop("granted", None)
         for h in old.get("hist", []):
@@ -276,10 +276,12 @@ def run():
             scoperte: Array.isArray(w.scoperte), creazioni: Array.isArray(w.creazioni),
             grazie: Array.isArray(w.grazie), graziaUltima: typeof w.graziaUltima === 'number',
             desideri: !!(w.desideri && Array.isArray(w.desideri.items)),
+            ultimaFesta: typeof w.ultimaFesta === 'number', lettura: w.lettura === null || typeof w.lettura === 'object',
             granted: typeof w.prayStats.granted === 'number' }; }""")
         check(st2["carte"] and st2["voci"] and st2["elezioni"] and st2["traiett"], f"campi nuovi non inizializzati caricando un v3 vecchio: {st2}")
         check(st2["manut"] and st2["oggetti"] and st2["scoperte"] and st2["creazioni"], f"manutenzione o bottega non inizializzate col v3 vecchio: {st2}")
-        check(st2["grazie"] and st2["graziaUltima"] and st2["desideri"] and st2["granted"], f"desideri o grazie non inizializzati col v3 vecchio: {st2}")
+        check(st2["grazie"] and st2["graziaUltima"] and st2["desideri"] and st2["granted"] and st2["ultimaFesta"] and st2["lettura"],
+              f"desideri, provvista o lettura non inizializzati col v3 vecchio: {st2}")
         check(st2["day"] >= 1, "giorno perso caricando il v3 vecchio")
         page2.evaluate("() => { HYDROGEN.setSpeed(20); }")
         advance(page2, 480)
@@ -476,7 +478,7 @@ def run():
         check(not errs5, "errori console/pagina nella bottega: " + "; ".join(errs5[:5]))
 
         # ------------------------------------------------------------------
-        # 5. Preghiere, desideri del borgo e grazie concesse
+        # 5. Preghiere, desideri del borgo, provvista automatica, rovesci e Bibbia
         # ------------------------------------------------------------------
         ctx6 = browser.new_context(viewport={"width": 1280, "height": 720})
         page6 = ctx6.new_page()
@@ -490,15 +492,19 @@ def run():
             const w = HYDROGEN.world, need = HYDROGEN.need, D = HYDROGEN.desideri;
             const day = HYDROGEN.clock().day;
             const ad = HYDROGEN.villagers.filter(v => v.age >= 12);
-            // 1) preghiere naturali di oggi: ogni fedele prega per cio' che sente, non tutti per lo stesso bisogno
+            // 1) preghiere naturali di oggi e lettura del giorno in canonica
             w.prayers = []; w.ctrl = []; w.grazie = []; w.graziaUltima = -1; w.graziaPioggia = null; w.graziaGuardia = null;
             w.prayStats = { prayed: 0, answered: 0, ctrl: 0, ctrlOk: 0, granted: 0 };
             need.acqua = 70; need.cibo = 80; need.salute = 75; need.riparo = 65; need.sicurezza = 60;
             for (const v of ad) v.faith = 0.9;
             D.daily();
             const nat = { items: w.desideri.items.map(i => ({ need: i.need, n: i.n, quota: i.quota, fede: i.fede })),
-                total: w.desideri.total, sumQ: w.desideri.items.reduce((s, i) => s + i.quota, 0), fer: w.desideri.fervore };
-            // 2) casi costruiti a mano: si parte sempre da preghiere di oggi pulite
+                total: w.desideri.total, sumQ: w.desideri.items.reduce((s, i) => s + i.quota, 0), fer: w.desideri.fervore,
+                lettura: w.lettura ? JSON.parse(JSON.stringify(w.lettura)) : null };
+            // 2) gli otto desideri: cinque bisogni più giustizia, festa, lavoro
+            const bis = { giustizia: D.bisogno('giustizia'), festa: D.bisogno('festa'), lavoro: D.bisogno('lavoro') };
+            const etichette = ['giustizia', 'festa', 'lavoro'].map(id => D.label(id));
+            // 3) casi costruiti a mano: si parte sempre da preghiere di oggi pulite
             const mk = (spec) => {
                 w.prayers = [];
                 let i = 0;
@@ -506,91 +512,169 @@ def run():
                     for (let k = 0; k < n; k++) {
                         const v = ad[i % ad.length]; i++;
                         v.faith = faith;
-                        w.prayers.push({ who: v.id, need: needId, day, start: need[needId] });
+                        w.prayers.push({ who: v.id, need: needId, day, start: D.bisogno(needId) });
                     }
                 }
                 return D.aggiorna();
             };
+            // 4) il borgo non fa la sua parte: niente provvista, anche se prega unito
+            delete w.built.granaio; delete w.built.mulino; delete w.built.roggia; delete w.built.aratro;
+            w.oggetti = w.oggetti || {}; w.oggetti.aratro = 0;
+            w.graziaUltima = -1; need.cibo = 90;
+            const senzaSforzo = mk([['cibo', 9, 0.85], ['acqua', 1, 0.85]]);
+            const rSenza = D.provvidenza('cibo');
+            const sfCiboNo = D.sforzo('cibo');
+            w.built.granaio = { day: 1, by: 'Prova' };
+            const sfCiboSi = D.sforzo('cibo');
+            // 5) non unito / pochi fedeli / fervore tiepido
             const diviso = mk([['cibo', 6, 0.8], ['acqua', 6, 0.8], ['sicurezza', 6, 0.8]]);
-            const rDiviso = D.concedi('cibo');
+            const rDiviso = D.provvidenza('cibo');
             const pochi = mk([['cibo', 4, 0.8], ['acqua', 1, 0.8]]);
-            const rPochi = D.concedi('cibo');
+            const rPochi = D.provvidenza('cibo');
             const tiepido = mk([['cibo', 6, 0.3], ['acqua', 1, 0.3]]);
-            const rTiepido = D.concedi('cibo');
-            // 3) desiderio del borgo pronto: 8 fedeli su 10 per il cibo, fede alta
-            need.cibo = 90; need.acqua = 85; need.salute = 85; need.riparo = 85; need.sicurezza = 85;
-            const pronto = mk([['cibo', 8, 0.8], ['acqua', 2, 0.8]]);
-            const rCibo = D.concedi('cibo');
-            const dopoCibo = JSON.parse(JSON.stringify({ D: w.desideri, grazie: w.grazie, cibo: need.cibo, ultima: w.graziaUltima }));
-            // 4) cooldown: una seconda grazia nello stesso giorno non si concede
-            mk([['acqua', 9, 0.8]]);
-            const rCooldown = D.concedi('acqua');
-            // 5) acqua: pioggia in grazia per due giorni e bisogno in calo
-            w.graziaUltima = -1; need.acqua = 90;
-            mk([['acqua', 9, 0.8]]);
-            const rAcqua = D.concedi('acqua');
-            HYDROGEN.tick(1, 0.1);
-            const dopoAcqua = { acqua: need.acqua, pioggia: w.graziaPioggia, weather: HYDROGEN.clock().weather };
-            // 6) sicurezza: guardia senza fallo per due notti
-            w.graziaUltima = -1; need.sicurezza = 90;
-            mk([['sicurezza', 9, 0.8]]);
-            const rSic = D.concedi('sicurezza');
-            const dopoSic = { sicurezza: need.sicurezza, guardia: w.graziaGuardia };
-            // 7) salute con la peste: i malati guariscono e la peste finisce alla giornata
+            const rTiepido = D.provvidenza('cibo');
+            // 6) cibo: provvista + rovescio (topi: salute +4)
+            need.cibo = 90; need.salute = 20;
             w.graziaUltima = -1;
-            HYDROGEN.ev.startPlague('Prova:');
-            const malatiPrima = HYDROGEN.villagers.filter(v => v.sick).length;
-            need.salute = 90;
-            mk([['salute', 9, 0.8]]);
-            const rSalute = D.concedi('salute');
-            const malatiDopo = HYDROGEN.villagers.filter(v => v.sick).length;
-            const pesteGrazia = !!(w.plague && w.plague.grazia);
-            // 8) le preghiere esaudite per grazia restano fuori dalle statistiche naturali
-            w.prayStats = { prayed: 0, answered: 0, ctrl: 0, ctrlOk: 0, granted: 0 };
-            let graceOra = 0;
-            for (const p of w.prayers) if (p.grace) { p.day = day - 2; graceOra++; }
+            const pronto = mk([['cibo', 9, 0.85]]);
+            const salutePrima = need.salute;
+            const rCibo = D.provvidenza('cibo');
+            const dopoCibo = JSON.parse(JSON.stringify({ D: w.desideri, grazie: w.grazie, cibo: need.cibo, salute: need.salute, salutePrima, ultima: w.graziaUltima }));
+            // 7) cooldown: una seconda provvista nello stesso giorno non arriva
+            mk([['acqua', 9, 0.85]]);
+            const rCooldown = D.provvidenza('acqua');
+            // 8) provvista automatica: preghiere di oggi già tutte registrate per il cibo unito,
+            //    D.daily() aggiorna i desideri e fa arrivare la provvista da sé (senza pulsanti)
+            w.graziaUltima = -1; w.grazie = []; w.prayStats = { prayed: 0, answered: 0, ctrl: 0, ctrlOk: 0, granted: 0 };
+            need.cibo = 90; need.salute = 20; need.acqua = 70; need.riparo = 65; need.sicurezza = 60;
+            w.manut.voci.acqua.eff = 1; w.manut.voci.fogne.eff = 1; w.manut.voci.guardia.eff = 1; w.manut.voci.strade.eff = 1;
+            mk([['cibo', 9, 0.9], ['acqua', 1, 0.9]]);
             D.daily();
-            const stats = JSON.parse(JSON.stringify(w.prayStats));
-            // 9) ripristino: un desiderio pronto per il controllo dell'interfaccia
-            w.graziaUltima = -1; w.grazie = []; w.prayStats.granted = 0;
-            need.cibo = 90;
+            const auto = { cibo: need.cibo, salute: need.salute, grazie: w.grazie.length, ultima: w.graziaUltima, day,
+                rec: w.grazie.length ? JSON.parse(JSON.stringify(w.grazie[w.grazie.length - 1])) : null,
+                chron: w.chron.slice(0, 2).map(c => c.t), lettura: w.lettura ? JSON.parse(JSON.stringify(w.lettura)) : null };
+            // 8b) preghiera di due giorni fa per un desiderio nuovo: il controllo naturale usa desBisogno
+            w.prayStats = { prayed: 0, answered: 0, ctrl: 0, ctrlOk: 0, granted: 0 };
+            w.prayers = [{ who: ad[0].id, need: 'festa', day: day - 2, start: 0 }];
+            ad[0].faith = 0.9;
+            D.daily();
+            const natNuovi = { prayed: w.prayStats.prayed, answered: w.prayStats.answered };
+            // 9) tutte e otto le provviste: effetto, rovescio registrato e «parte del borgo»
+            const prova = (id, setup) => {
+                w.graziaUltima = -1; w.grazie = [];
+                w.cassa = 30; w.legna = 10;
+                need.acqua = 90; need.cibo = 90; need.salute = 90; need.riparo = 90; need.sicurezza = 90;
+                if (setup) setup();
+                const prima = { cassa: w.cassa, legna: w.legna, need: JSON.parse(JSON.stringify(need)),
+                    malocchio: ad.reduce((s, v) => s + ((v.sup && v.sup.malocchio) || 0), 0),
+                    energia: ad.reduce((s, v) => s + (v.energy || 0), 0),
+                    pregiudizio: ad.reduce((s, v) => s + (v.prejudice || 0), 0),
+                    mediated: w.justice.mediated, rel: ad[0].id !== ad[1].id ? ((ad[0].rel && ad[0].rel[ad[1].id]) || 0) : 0 };
+                const D0 = mk([[id, 10, 0.9]]);
+                const r = D.provvidenza(id);
+                const rec = w.grazie[w.grazie.length - 1] || null;
+                const dopo = { cassa: w.cassa, legna: w.legna, need: JSON.parse(JSON.stringify(need)),
+                    malocchio: ad.reduce((s, v) => s + ((v.sup && v.sup.malocchio) || 0), 0),
+                    energia: ad.reduce((s, v) => s + (v.energy || 0), 0),
+                    pregiudizio: ad.reduce((s, v) => s + (v.prejudice || 0), 0),
+                    mediated: w.justice.mediated, rel: ad[0].id !== ad[1].id ? ((ad[0].rel && ad[0].rel[ad[1].id]) || 0) : 0,
+                    pioggia: w.graziaPioggia, guardia: w.graziaGuardia,
+                    festa: w.festaProvvidenza, ultimaFesta: w.ultimaFesta, brawlsRecenti: w.justice.brawlsRecenti };
+                return { pronto: D0.pronto, ok: r.ok, why: r.why || '', rec: rec ? { need: rec.need, testo: rec.testo, contra: rec.contra } : null, prima, dopo };
+            };
+            const coppia = () => { const a = ad[0], b = ad[1]; a.rel = a.rel || {}; b.rel = b.rel || {}; a.rel[b.id] = -0.6; b.rel[a.id] = -0.6; return [a, b]; };
+            const otto = {
+                acqua: prova('acqua', () => { w.manut.voci.acqua.eff = 1; }),
+                cibo: prova('cibo', () => { w.built.granaio = { day: 1, by: 'Prova' }; }),
+                salute: prova('salute', () => { w.manut.voci.fogne.eff = 1; }),
+                sicurezza: prova('sicurezza', () => { w.manut.voci.guardia.eff = 1; }),
+                riparo: prova('riparo', () => { w.manut.voci.strade.eff = 1; }),
+                giustizia: prova('giustizia', () => { w.justice.mediated = Math.max(1, w.justice.mediated || 0); w.justice.brawlsRecenti = 2; coppia(); }),
+                festa: prova('festa', () => { w.cassa = 30; w.legna = 10; }),
+                lavoro: prova('lavoro', () => { w.legna = 10; }),
+            };
+            // 10) ripristino: un desiderio pronto per il controllo dell'interfaccia
+            w.graziaUltima = -1; w.grazie = []; w.prayStats = { prayed: 0, answered: 0, ctrl: 0, ctrlOk: 0, granted: 0 };
+            w.cassa = 30; w.legna = 10; w.manut.voci.acqua.eff = 1; w.built.granaio = { day: 1, by: 'Prova' };
+            need.cibo = 90; need.salute = 20; need.acqua = 70; need.riparo = 65; need.sicurezza = 60;
             mk([['cibo', 9, 0.85], ['riparo', 1, 0.85]]);
-            D.aggiorna();
-            return { nat, diviso: { pronto: diviso.pronto, items: diviso.items.length, top: diviso.top },
+            const Dfin = D.aggiorna();
+            return { nat, bis, etichette, senzaSforzo: { pronto: senzaSforzo.pronto, r: rSenza, ok: sfCiboNo.ok, why: sfCiboNo.why }, sfCiboSi: sfCiboSi.ok,
+                diviso: { pronto: diviso.pronto, items: diviso.items.length, top: diviso.top },
                 rDiviso, pochi: { pronto: pochi.pronto, r: rPochi }, tiepido: { pronto: tiepido.pronto, r: rTiepido },
                 pronto: { pronto: pronto.pronto, quota: pronto.items[0].quota, n: pronto.items[0].n, fede: pronto.items[0].fede, r: rCibo },
-                dopoCibo, rCooldown, rAcqua, dopoAcqua, rSic, dopoSic,
-                salute: { ok: rSalute.ok, malatiPrima, malatiDopo, pesteGrazia, plagueNull: w.plague === null },
-                stats, graceOra, day, thanks: w.grazie.length,
+                dopoCibo, rCooldown, auto, natNuovi, otto, day,
+                fin: { pronto: Dfin.pronto, top: Dfin.top, totale: w.grazie.length },
                 chron: w.chron.slice(0, 6).map(c => c.t) };
         }""")
         check(des["nat"]["total"] >= 8, f"pochi fedeli pregano nel giorno di prova: {des['nat']}")
         check(len(des["nat"]["items"]) >= 2, f"le preghiere non si distribuiscono tra i desideri: {des['nat']}")
         check(90 <= des["nat"]["sumQ"] <= 110, f"le percentuali dei desideri non tornano a 100: {des['nat']}")
+        check(des["nat"]["lettura"] and des["nat"]["lettura"]["day"] == des["day"] and des["nat"]["lettura"]["titolo"],
+              f"la lettura del giorno non viene scelta: {des['nat'].get('lettura')}")
+        check(all(isinstance(v, (int, float)) and 0 <= v <= 100 for v in des["bis"].values())
+              and all(lbl and lbl != _id for _id, lbl in zip(["giustizia", "festa", "lavoro"], des["etichette"])),
+              f"nuovi desideri (giustizia, festa, lavoro) senza bisogno o etichetta: {des['bis']} {des['etichette']}")
+        check(des["senzaSforzo"]["pronto"] is None and not des["senzaSforzo"]["r"]["ok"] and not des["senzaSforzo"]["ok"]
+              and "parte" in des["senzaSforzo"]["r"].get("why", "") and des["sfCiboSi"],
+              f"provvista concessa senza lo sforzo del borgo: {des['senzaSforzo']} {des['sfCiboSi']}")
         check(des["diviso"]["pronto"] is None and not des["rDiviso"]["ok"] and "50%" in des["rDiviso"].get("why", ""),
-              f"grazia concessa senza desiderio unito del borgo: {des['diviso']} {des['rDiviso']}")
+              f"provvista concessa senza desiderio unito del borgo: {des['diviso']} {des['rDiviso']}")
         check(not des["pochi"]["r"]["ok"] and "fedeli" in des["pochi"]["r"].get("why", "").lower(),
-              f"grazia concessa con troppo pochi fedeli: {des['pochi']}")
+              f"provvista concessa con troppo pochi fedeli: {des['pochi']}")
         check(not des["tiepido"]["r"]["ok"] and "fervore" in des["tiepido"]["r"].get("why", "").lower(),
-              f"grazia concessa con fervore tiepido: {des['tiepido']}")
+              f"provvista concessa con fervore tiepido: {des['tiepido']}")
         check(des["pronto"]["pronto"] == "cibo" and des["pronto"]["quota"] >= 50 and des["pronto"]["n"] >= 5 and des["pronto"]["fede"] >= 45,
               f"desiderio del borgo pronto non riconosciuto: {des['pronto']}")
-        check(des["pronto"]["r"]["ok"], f"grazia non concessa al desiderio pronto: {des['pronto']['r']}")
-        check(des["dopoCibo"]["cibo"] <= 55, f"la grazia del cibo non ha sfamato il borgo: {des['dopoCibo']['cibo']}")
+        check(des["pronto"]["r"]["ok"], f"provvista non arrivata al desiderio pronto: {des['pronto']['r']}")
+        check(des["dopoCibo"]["cibo"] <= 55, f"la provvista del cibo non ha sfamato il borgo: {des['dopoCibo']['cibo']}")
+        check(des["dopoCibo"]["salute"] == des["dopoCibo"]["salutePrima"] + 4,
+              f"contraindicazione del cibo assente (topi: salute +4): {des['dopoCibo']}")
         check(len(des["dopoCibo"]["grazie"]) == 1 and des["dopoCibo"]["grazie"][0]["need"] == "cibo"
-              and des["dopoCibo"]["ultima"] == des["day"], f"grazia non registrata: {des['dopoCibo']}")
+              and des["dopoCibo"]["grazie"][0].get("contra") and des["dopoCibo"]["ultima"] == des["day"],
+              f"provvista o rovescio non registrati: {des['dopoCibo']}")
         check(not des["rCooldown"]["ok"] and "già" in des["rCooldown"].get("why", ""),
-              f"seconda grazia concessa nello stesso giorno: {des['rCooldown']}")
-        check(des["rAcqua"]["ok"] and des["dopoAcqua"]["acqua"] <= 58 and des["dopoAcqua"]["pioggia"] == des["day"] + 1
-              and des["dopoAcqua"]["weather"] == 2, f"grazia dell'acqua senza pioggia o calo: {des['rAcqua']} {des['dopoAcqua']}")
-        check(des["rSic"]["ok"] and des["dopoSic"]["sicurezza"] <= 58 and des["dopoSic"]["guardia"] == des["day"] + 1,
-              f"grazia della sicurezza senza effetto o veglia: {des['rSic']} {des['dopoSic']}")
-        check(des["salute"]["ok"] and des["salute"]["malatiPrima"] >= 1 and des["salute"]["malatiDopo"] == 0
-              and des["salute"]["pesteGrazia"] and not des["salute"]["plagueNull"],
-              f"la grazia della salute non ha guarito i malati: {des['salute']}")
-        check(des["stats"]["granted"] == des["graceOra"] and des["graceOra"] >= 9 and des["stats"]["prayed"] == 0
-              and des["stats"]["answered"] == 0,
-              f"le preghiere esaudite per grazia entrano nelle statistiche naturali: {des['stats']} grace={des['graceOra']}")
+              f"seconda provvista nello stesso giorno: {des['rCooldown']}")
+        check(des["auto"]["grazie"] == 1 and des["auto"]["cibo"] <= 55 and des["auto"]["ultima"] == des["day"]
+              and des["auto"]["rec"] and des["auto"]["rec"]["need"] == "cibo" and des["auto"]["rec"].get("contra")
+              and des["auto"]["salute"] == 24,
+              f"la provvista non arriva da sé pregando unito e facendo la propria parte: {des['auto']}")
+        check(any("faceva la sua parte" in t for t in des["auto"]["chron"]) and any("tetti" in t or "topi" in t or "sole" in t for t in des["auto"]["chron"]),
+              f"cronaca della provvista o del rovescio mancante: {des['auto']['chron']}")
+        check(not any("concessa" in t.lower() or "grazia" in t.lower() for t in des["auto"]["chron"]),
+              f"la provvista è ancora raccontata come grazia concessa: {des['auto']['chron']}")
+        check(des["auto"]["lettura"] and des["auto"]["lettura"]["day"] == des["auto"]["day"], f"lettura del giorno assente: {des['auto']['lettura']}")
+        check(des["natNuovi"]["prayed"] == 1 and des["natNuovi"]["answered"] == 0,
+              f"il controllo naturale delle preghiere non regge i desideri nuovi: {des['natNuovi']}")
+        O = des["otto"]
+        for k, v in O.items():
+            check(v["ok"] and v["pronto"] == k and v["rec"] and v["rec"]["need"] == k and v["rec"].get("contra") and v["rec"].get("testo"),
+                  f"provvista {k} non riuscita o senza rovescio: {v}")
+        check(O["acqua"]["dopo"]["need"]["acqua"] <= 58 and O["acqua"]["dopo"]["pioggia"] == des["day"] + 1
+              and O["acqua"]["dopo"]["need"]["riparo"] > O["acqua"]["prima"]["need"]["riparo"] and O["acqua"]["dopo"]["legna"] == O["acqua"]["prima"]["legna"] - 2,
+              f"acqua: pioggia o rovescio (riparo +6, legna -2) non tornano: {O['acqua']}")
+        check(O["cibo"]["dopo"]["need"]["cibo"] <= 55 and O["cibo"]["dopo"]["need"]["salute"] == O["cibo"]["prima"]["need"]["salute"] + 4,
+              f"cibo: effetto o topi non tornano: {O['cibo']}")
+        check(O["salute"]["dopo"]["need"]["salute"] <= 55 and O["salute"]["dopo"]["malocchio"] > O["salute"]["prima"]["malocchio"]
+              and O["salute"]["dopo"]["energia"] < O["salute"]["prima"]["energia"],
+              f"salute: effetto o malocchio/stanchezza non tornano: {O['salute']}")
+        check(O["sicurezza"]["dopo"]["need"]["sicurezza"] <= 58 and O["sicurezza"]["dopo"]["guardia"] == des["day"] + 1
+              and O["sicurezza"]["dopo"]["pregiudizio"] > O["sicurezza"]["prima"]["pregiudizio"],
+              f"sicurezza: veglia o pregiudizio non tornano: {O['sicurezza']}")
+        check(O["riparo"]["dopo"]["need"]["riparo"] <= 58 and O["riparo"]["dopo"]["legna"] == O["riparo"]["prima"]["legna"] - 3
+              and O["riparo"]["dopo"]["need"]["sicurezza"] > O["riparo"]["prima"]["need"]["sicurezza"],
+              f"riparo: effetto o rovescio (legna -3, sicurezza +3) non tornano: {O['riparo']}")
+        check(O["giustizia"]["dopo"]["mediated"] > O["giustizia"]["prima"]["mediated"] and O["giustizia"]["dopo"]["brawlsRecenti"] == 0
+              and O["giustizia"]["dopo"]["rel"] > O["giustizia"]["prima"]["rel"],
+              f"giustizia: paci o rancore non tornano: {O['giustizia']}")
+        check(O["festa"]["dopo"]["festa"] == des["day"] and O["festa"]["dopo"]["ultimaFesta"] == des["day"]
+              and O["festa"]["dopo"]["cassa"] == O["festa"]["prima"]["cassa"] - 2
+              and O["festa"]["dopo"]["need"]["cibo"] == O["festa"]["prima"]["need"]["cibo"] + 8,
+              f"festa: effetto o rovescio (cibo +8, cassa -2) non tornano: {O['festa']}")
+        check(O["lavoro"]["dopo"]["cassa"] == O["lavoro"]["prima"]["cassa"] + 6 and O["lavoro"]["dopo"]["legna"] == O["lavoro"]["prima"]["legna"] + 4
+              and O["lavoro"]["dopo"]["energia"] < O["lavoro"]["prima"]["energia"],
+              f"lavoro: cassa/legna o stanchezza non tornano: {O['lavoro']}")
+        check(des["fin"]["pronto"] == "cibo" and des["fin"]["totale"] == 0, f"ripristino per l'interfaccia fallito: {des['fin']}")
         check(not errs6, "errori console/pagina nella logica dei desideri: " + "; ".join(errs6[:5]))
 
         page6.click("#btn-desideri")
@@ -602,44 +686,108 @@ def run():
                 tiles: [...sec.querySelectorAll('.tile b')].map(e => e.textContent),
                 des: sec.querySelectorAll('.des').length,
                 pronto: sec.querySelectorAll('.des.ready').length,
-                btns: sec.querySelectorAll('.btn-grazia').length,
-                abilitati: [...sec.querySelectorAll('.btn-grazia')].filter(b => !b.disabled).map(b => b.dataset.grazia),
+                btnGrazia: sec.querySelectorAll('.btn-grazia').length,
+                contras: sec.querySelectorAll('.des .contra').length,
+                sforzi: [...sec.querySelectorAll('.des .sforzo')].map(e => e.textContent),
+                lettura: (sec.querySelector('#ds-lettura') || {}).innerText || '',
                 grazie: sec.querySelectorAll('#ds-grazie .voce').length,
                 txt: sec.innerText,
                 over: [...sec.querySelectorAll('*')].filter(el => el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0).length,
             };
         }""")
         check(dui["on"], "la scheda Desideri non si e' aperta col pulsante in alto")
-        check(all(t.strip() not in ("", "–", "—") for t in dui["tiles"]), f"tile dei Desideri vuote: {dui['tiles']}")
-        check(dui["pronto"] == 1 and dui["abilitati"] == ["cibo"] and dui["btns"] >= 2,
-              f"pulsante «Concedi grazia» non abilitato solo per il desiderio del borgo: {dui}")
+        check(len(dui["tiles"]) == 6 and all(t.strip() not in ("", "–", "—") for t in dui["tiles"]), f"tile dei Desideri vuote: {dui['tiles']}")
+        check(dui["pronto"] == 1 and dui["btnGrazia"] == 0 and dui["des"] >= 2,
+              f"la scheda Desideri ha ancora il pulsante «Concedi grazia» o non segna il desiderio pronto: {dui}")
+        check(dui["contras"] == dui["des"] and len(dui["sforzi"]) == dui["des"] and all(s.strip() for s in dui["sforzi"]),
+              f"controindicazioni o «parte del borgo» mancanti nelle schede: {dui['contras']} {len(dui['sforzi'])} {dui['sforzi']}")
+        check("Lettura del giorno" in dui["lettura"] and "Bibbia" in dui["lettura"], f"lettura del giorno assente dalla scheda Desideri: {dui['lettura']}")
+        check("provvista" in dui["txt"].lower() and "Concedi grazia" not in dui["txt"] and "può concedere" not in dui["txt"],
+              "testi della scheda Desideri ancora legati alla grazia concessa dal giocatore")
         check(dui["over"] == 0, f"scheda Desideri con elementi che sbordano: {dui['over']}")
-        page6.click("#ds-list .btn-grazia:not([disabled])")
-        page6.wait_for_timeout(300)
+        # la provvista non ha pulsanti: arriva dalla simulazione, e la cronaca la racconta con il rovescio
+        page6.evaluate("() => { HYDROGEN.desideri.provvidenza('cibo'); }")
+        page6.wait_for_timeout(1300)
         dui2 = page6.evaluate("""() => {
             const w = HYDROGEN.world, sec = document.getElementById('obs-desideri');
-            return { grazie: w.grazie.length, granted: w.prayStats.granted, abilitati: sec.querySelectorAll('.btn-grazia:not([disabled])').length,
+            const g = (w.grazie || []).slice(-1)[0] || {};
+            return { grazie: w.grazie.length, granted: w.prayStats.granted, rec: { need: g.need, contra: g.contra || '', testo: g.testo || '' },
                 storia: sec.querySelectorAll('#ds-grazie .voce').length, pronto: sec.querySelectorAll('.des.ready').length,
                 cibo: HYDROGEN.need.cibo, txt: sec.innerText,
-                chron: w.chron.slice(0, 3).map(c => c.t) };
+                chron: w.chron.filter(c => /faceva la sua parte/.test(c.t)).slice(0, 4).map(c => c.t) };
         }""")
-        check(dui2["grazie"] == 1 and dui2["cibo"] <= 55 and dui2["abilitati"] == 0,
-              f"il pulsante «Concedi grazia» non ha esaudito il desiderio: {dui2}")
-        check(dui2["storia"] >= 1 and dui2["pronto"] == 1, f"storico delle grazie o riquadro esaudito mancanti: {dui2}")
-        check(any("Una grazia fu concessa" in t for t in dui2["chron"]), "cronaca senza grazia concessa")
-        check("esaudito oggi" in dui2["txt"] or "Pane per il borgo" in dui2["txt"], "scheda Desideri senza il desiderio esaudito")
-        # il salvataggio automatico (ogni ~8 s di gioco) conserva le grazie concesse
+        check(dui2["grazie"] == 1 and dui2["cibo"] <= 55 and dui2["rec"]["need"] == "cibo" and dui2["rec"]["contra"],
+              f"la provvista non ha esaudito il desiderio o non ha il rovescio: {dui2}")
+        check(dui2["storia"] >= 1 and dui2["pronto"] == 1 and "Rovescio" in dui2["txt"],
+              f"storico delle provviste o rovescio mancanti: {dui2}")
+        check(any("faceva la sua parte" in t for t in dui2["chron"]), "cronaca senza la provvista del borgo")
+        # la Bibbia in volgare: dalla scheda Desideri e dal pulsante in alto
+        page6.click("#ds-lettura button[data-bb]")
+        page6.wait_for_timeout(250)
+        bb = page6.evaluate("""() => {
+            const el = document.getElementById('bibbia');
+            return { vis: el.classList.contains('visible'),
+                tabs: [...el.querySelectorAll('#bb-tabs button')].map(b => b.textContent),
+                toc: el.querySelectorAll('#bb-toc button').length,
+                testo: document.getElementById('bb-text').innerText,
+                titolo: (el.querySelector('#bb-text h4') || {}).textContent || '',
+                over: [...el.querySelectorAll('*')].filter(x => x.scrollWidth > x.clientWidth + 2 && x.clientWidth > 0).length };
+        }""")
+        check(bb["vis"] and len(bb["tabs"]) >= 4 and bb["toc"] >= 1 and len(bb["testo"]) > 80 and "Tema:" in bb["testo"],
+              f"la Bibbia in volgare non si apre o è vuota: {bb}")
+        check(bb["titolo"] == des["auto"]["lettura"]["titolo"] or "è la lettura di oggi" in bb["testo"],
+              f"la Bibbia non apre la lettura del giorno: {bb['titolo']} vs {des['auto']['lettura']['titolo']}")
+        page6.click("#bb-tabs button[data-bbl='salmi']")
+        page6.wait_for_timeout(150)
+        bb2 = page6.evaluate("""() => ({
+            on: [...document.querySelectorAll('#bb-tabs button.on')].map(b => b.dataset.bbl),
+            toc: document.querySelectorAll('#bb-toc button').length,
+            testo: document.getElementById('bb-text').innerText })""")
+        check(bb2["on"] == ["salmi"] and bb2["toc"] >= 4 and "Salmo" in bb2["testo"],
+              f"il tab dei Salmi non mostra i salmi in volgare: {bb2}")
+        page6.click("#bb-close")
         page6.click("#obs-close")
         page6.wait_for_timeout(150)
+        page6.click("#btn-bibbia")
+        page6.wait_for_timeout(200)
+        bb3 = page6.evaluate("""() => ({ vis: document.getElementById('bibbia').classList.contains('visible'),
+            tabs: document.querySelectorAll('#bb-tabs button').length })""")
+        check(bb3["vis"] and bb3["tabs"] >= 4, f"il pulsante «Bibbia» in alto non apre il libro: {bb3}")
+        page6.click("#bb-close")
+        bib = page6.evaluate("""() => {
+            const B = HYDROGEN.bibbia, voci = B.voci;
+            const temi = new Set(voci.map(v => v.tema));
+            const ids = new Set(voci.map(v => v.id));
+            const infos = HYDROGEN.places.map(p => { try { return p.info ? String(p.info()) : ''; } catch (e) { return ''; } });
+            const chiesa = infos.find(t => t.includes('Vi officia')) || '';
+            return { n: voci.length, temi: [...temi], idsOk: ids.size === voci.length,
+                testiOk: voci.every(v => v.testo && v.testo.length > 50 && v.titolo && v.fonte),
+                libri: B.libri.map(l => l.id), oggi: B.today(),
+                prima: B.primaFrase ? B.primaFrase(voci[0].testo) : '',
+                chiesa: chiesa, altreGrazie: infos.filter(t => /può concedere una grazia|Concedi grazia/i.test(t)).length };
+        }""")
+        check(bib["n"] >= 20 and bib["idsOk"] and bib["testiOk"] and len(bib["temi"]) == 8 and len(bib["libri"]) == 4,
+              f"Bibbia in volgare incompleta (servono almeno 20 passi, 4 libri, gli 8 temi): {bib['n']} {bib['temi']} {bib['libri']}")
+        check(isinstance(bib["oggi"], dict) and bib["oggi"].get("titolo") and bib["oggi"].get("tema"),
+              f"lettura del giorno non esposta da HYDROGEN.bibbia: {bib['oggi']}")
+        check("Lettura del giorno" in bib["chiesa"] and "Apri la Bibbia" in bib["chiesa"] and "provvista" in bib["chiesa"]
+              and "può concedere una grazia" not in bib["chiesa"] and "Concedi grazia" not in bib["chiesa"],
+              f"la scheda della chiesa non cita la lettura o parla ancora di grazie concesse: {bib['chiesa'][:300]}")
+        check(bib["altreGrazie"] == 0, "altre schede del borgo parlano ancora di grazia concessa dal giocatore")
+        # il salvataggio automatico (ogni ~8 s di gioco) conserva provviste, rovesci, festa e lettura
         page6.evaluate("() => { for (let i = 0; i < 90; i++) HYDROGEN.tick(1, 0.1); }")
         saved6 = page6.evaluate("(k) => localStorage.getItem(k)", SAVE_KEY)
-        check(saved6, "salvataggio automatico assente dopo la grazia")
+        check(saved6, "salvataggio automatico assente dopo la provvista")
         eco6 = json.loads(saved6)["eco"]
-        check(isinstance(eco6.get("grazie"), list) and len(eco6["grazie"]) == 1 and eco6.get("graziaUltima") == des["day"],
-              f"grazie concesse non salvate: {eco6.get('grazie')} ultima={eco6.get('graziaUltima')}")
-        check(not errs6, "errori console/pagina nella scheda Desideri: " + "; ".join(errs6[:5]))
+        check(isinstance(eco6.get("grazie"), list) and len(eco6["grazie"]) >= 1 and eco6["grazie"][0].get("contra")
+              and isinstance(eco6.get("graziaUltima"), int) and eco6["graziaUltima"] >= des["day"],
+              f"provviste o rovesci non salvati: {eco6.get('grazie')} ultima={eco6.get('graziaUltima')}")
+        check(all(g.get("need") and g.get("contra") for g in eco6["grazie"]), "provviste salvate senza rovescio")
+        check(isinstance(eco6.get("ultimaFesta"), (int, float)) and "festaProvvidenza" in eco6 and eco6.get("lettura"),
+              f"festa o lettura del giorno non salvate: {eco6.get('ultimaFesta')} {eco6.get('festaProvvidenza')} {eco6.get('lettura')}")
+        check(not errs6, "errori console/pagina nella scheda Desideri o nella Bibbia: " + "; ".join(errs6[:5]))
         page6.close()
-        # ricarica: la grazia concessa resta nel salvataggio
+        # ricarica: provviste, rovesci e lettura restano nel salvataggio
         page7 = ctx6.new_page()
         page7.add_init_script(STUB_GL)
         errs7 = []
@@ -648,10 +796,12 @@ def run():
         wait_game(page7)
         st7 = page7.evaluate("""() => { const w = HYDROGEN.world; return {
             grazie: (w.grazie || []).length, ultima: w.graziaUltima, desideri: !!(w.desideri && Array.isArray(w.desideri.items)),
+            lettura: w.lettura && w.lettura.titolo ? w.lettura.titolo : null,
             giorno: HYDROGEN.clock().day }; }""")
-        check(st7["grazie"] == 1 and st7["desideri"] and st7["giorno"] >= 2, f"grazie perse ricaricando il salvataggio: {st7}")
+        check(st7["grazie"] >= len(eco6["grazie"]) and st7["grazie"] >= 1 and st7["desideri"] and st7["giorno"] >= 2 and st7["lettura"],
+              f"provviste o lettura perse ricaricando il salvataggio: {st7}")
         page7.close()
-        check(not errs7, "errori console/pagina ricaricando le grazie: " + "; ".join(errs7[:5]))
+        check(not errs7, "errori console/pagina ricaricando le provviste: " + "; ".join(errs7[:5]))
 
         browser.close()
     print(f"OK: test di fumo superati in {time.time() - t0:.1f}s")

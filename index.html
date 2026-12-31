@@ -252,6 +252,32 @@
   .sv-btns { display: flex; gap: 4px; flex-shrink: 0; }
   .sv-btns button { padding: 3px 7px !important; font-size: 11px !important; }
   .sv-empty { font-size: 12px; font-style: italic; color: #6e4f2c; }
+  /* La Bibbia in volgare del borgo: leggibile in gioco */
+  #bibbia {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 45;
+    width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 40px); display: none; flex-direction: column;
+    background: linear-gradient(180deg, #f3e6c9 0%, #e6d1a6 100%); border: 2px solid #6e4e2a; border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.7); color: #2a1a0c;
+  }
+  #bibbia.visible { display: flex; }
+  #bibbia header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px 6px; border-bottom: 1px solid #b5986c; }
+  #bibbia header h2 { font-size: 18px; color: #5a2e0e; }
+  #bibbia header small { display: block; font-size: 11px; font-style: italic; color: #6e4f2c; }
+  #bibbia .bb-close { background: none; border: none; color: #6e4f2c; font-size: 26px; cursor: pointer; line-height: 1; }
+  .bb-body { padding: 8px 14px 14px; overflow-y: auto; }
+  .bb-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .bb-tabs button { background: #e8d3a8; border: 1px solid #8c6d46; border-radius: 5px; padding: 4px 10px; font-family: inherit; font-size: 12px; cursor: pointer; color: #3d2410; }
+  .bb-tabs button.on { background: #5c3d20; color: #fff6e5; border-color: #3d2612; }
+  .bb-layout { display: grid; grid-template-columns: minmax(170px, 0.9fr) minmax(260px, 1.6fr); gap: 14px; }
+  .bb-toc { display: flex; flex-direction: column; gap: 2px; align-content: start; }
+  .bb-toc button { text-align: left; background: none; border: none; border-bottom: 1px solid #c9ad80; padding: 6px 4px; font-family: inherit; font-size: 13px; color: #3d2410; cursor: pointer; }
+  .bb-toc button:hover, .bb-toc button.on { background: #f6ead0; color: #8b3a12; }
+  .bb-text { font-size: 14px; line-height: 1.65; color: #2a1a0c; }
+  .bb-text h4 { font-size: 16px; color: #5a2e0e; font-weight: normal; margin-bottom: 2px; }
+  .bb-text .fonte { font-size: 11.5px; font-style: italic; color: #6e4f2c; margin-bottom: 8px; }
+  .bb-text blockquote { border-left: 3px solid #8b3a12; padding: 3px 10px; margin: 8px 0; font-style: italic; }
+  .bb-text .tema { margin-top: 10px; font-size: 12px; color: #6e4f2c; font-style: italic; }
+  .bb-text p { margin-bottom: 9px; }
   #chronicle {
     position: fixed; top: 10px; right: 10px; bottom: 10px; z-index: 22;
     width: min(420px, calc(100vw - 20px));
@@ -410,9 +436,12 @@
   .des.ready .dbar i { background: #199e70; }
   .des .df { display: flex; align-items: center; gap: 10px; margin-top: 7px; font-size: 12px; color: #c3c2b7; flex-wrap: wrap; }
   .des .df .why { color: #8f8d86; font-style: italic; }
-  .des .btn-grazia { margin-left: auto; background: #2b2a27; color: #f0efec; border: 1px solid #6c5a35; border-radius: 6px; padding: 5px 14px; font-family: inherit; font-size: 13px; cursor: pointer; }
-  .des .btn-grazia:hover:not(:disabled) { background: #3a2f1c; border-color: #f0c375; color: #f0c375; }
-  .des .btn-grazia:disabled { opacity: 0.45; cursor: not-allowed; border-color: #45443f; color: #a9a79f; }
+  .des .contra { color: #f2a49b; font-style: italic; font-size: 12px; margin-top: 3px; }
+  .bb-open { background: #5c3d20; color: #fff6e5; border: 1px solid #3d2612; border-radius: 5px; padding: 2px 9px; font-family: inherit; font-size: 12px; cursor: pointer; }
+  .bb-open:hover { background: #7a5430; }
+  .des .sforzo { color: #c3c2b7; font-size: 12px; margin-top: 5px; }
+  .des .sforzo.ok { color: #6ee7b7; }
+  .des .sforzo.manca { color: #f0c375; }
   .des .pill { display: inline-block; padding: 1px 7px; border-radius: 9px; font-size: 11px; background: #22303f; color: #8fb8f0; }
   .des .pill.ok { background: #1d3228; color: #6ee7b7; }
   .des .pill.warn { background: #3a2f1c; color: #f0c375; }
@@ -466,6 +495,7 @@
     <button id="btn-obs">📊 Osservatorio</button>
     <button id="btn-comune">🎖 Comune</button>
     <button id="btn-desideri">🙏 Desideri</button>
+    <button id="btn-bibbia">📖 Bibbia</button>
     <button id="btn-reg">🧮 Registro</button>
     <button id="btn-saves">💾 Salvataggi</button>
     <button id="btn-reset">Nuovo borgo</button>
@@ -505,6 +535,20 @@
     <div class="sv-files"><button id="sv-export">⬇ Esporta su file</button><label class="sv-imp">⬆ Importa da file<input type="file" id="sv-import" accept=".json,application/json"></label></div>
     <div class="sv-msg" id="sv-msg"></div>
     <div id="sv-list"></div>
+  </div>
+</div>
+
+<div id="bibbia" role="dialog" aria-label="La Bibbia in volgare">
+  <header>
+    <div><h2>📖 La Bibbia in volgare</h2><small>il libro che si legge in canonica e alla messa del mattino</small></div>
+    <button class="bb-close" id="bb-close" title="Chiudi">×</button>
+  </header>
+  <div class="bb-body">
+    <div class="bb-tabs" id="bb-tabs"></div>
+    <div class="bb-layout">
+      <div class="bb-toc" id="bb-toc"></div>
+      <div class="bb-text" id="bb-text"></div>
+    </div>
   </div>
 </div>
 
@@ -1901,6 +1945,7 @@
   let weatherMode = 'auto';
   let currentWeatherIdx = 1;
   let festaActive = false;
+const festaInCorso = () => festaActive || !!(world && world.festaProvvidenza && dayCount <= world.festaProvvidenza);   // festa accesa a mano o portata dalla provvista del borgo
   let timeSpeed = 0.5;   // «Normale»: un giorno del borgo dura poco più di 3 minuti
   let started = false;
 
@@ -2727,7 +2772,7 @@
   }
   const priestName = () => (getPriest() || { name: 'il parroco' }).name;
   const speakOf = (v) => {
-    const t = contextSpeech(v) || v.speak(currentHour, currentWeatherIdx, festaActive);
+    const t = contextSpeech(v) || v.speak(currentHour, currentWeatherIdx, festaInCorso());
     const pn = priestName();
     return pn === 'Don Girolamo' ? t : t.split('Don Girolamo').join(pn);
   };
@@ -2840,7 +2885,7 @@
     successione: '🔑 Successione', scoperta: '💡 Scoperta', errore: '⚠ Errore', insegnamento: '🗣 Insegnamento',
     oblio: '🌫 Oblio', marigo: '🎖 Sindaco', pace: '🤝 Pace', rissa: '🗡 Rissa', bando: '⛓ Bando e Podestà', invenzione: '💡 Invenzione', superstizione: '🔮 Superstizione', storpiata: '🗣 Regola storpiata', rancore: '😠 Rancore', epidemia: '☠ Epidemia', carestia: '🌾 Carestia', piena: '🌊 Piena', novita: '🌽 Novità', preghiera: '📿 Preghiera', pregiudizio: '🚫 Pregiudizio', permesso: '📜 Licenza', tasse: '💰 Tasse', legna: '🪵 Legna', vicinia: '⚖ Vicinia', cantiere: '⚒ Cantiere', opera: '🏛 Opera', fede: '🙏 Fede',
     coprifuoco: '🌙 Coprifuoco', bisogno: '📉 Bisogno', meteo: '☁ Meteo', stagione: '🍂 Stagione', carta: '📜 Carta del borgo', traiettoria: '🧭 Traiettoria', cronaca: '📜 Cronaca',
-    manutenzione: '🛠 Manutenzione', guardia: '🛡 Guardia e furti', creazione: '🔨 Creazioni', grazia: '✨ Grazia',
+    manutenzione: '🛠 Manutenzione', guardia: '🛡 Guardia e furti', creazione: '🔨 Creazioni', grazia: '✨ Provvista',
   };
   function catOfChron(t) {
     if (/^Nacque/.test(t)) return 'nascita';
@@ -2871,7 +2916,7 @@
     if (/manutenzione|fognature|fogna|acqua da bere|selciato|stipendio/i.test(t)) return 'manutenzione';
     if (/costruì|forgiò|fabbricò|intagliò/.test(t)) return 'creazione';
     if (/(^|[^a-z])legna|bosco/.test(t)) return 'legna';
-    if (/Una grazia|grazia concessa|desiderio del borgo/.test(t)) return 'grazia';
+    if (/Una grazia|grazia concessa|desiderio del borgo|faceva la sua parte/.test(t)) return 'grazia';
     if (/benedisse|grazia|Passarono i giorni/.test(t)) return 'fede';
     if (/chiusi fuori/.test(t)) return 'coprifuoco';
     if (/patisce/.test(t)) return 'bisogno';
@@ -3197,6 +3242,7 @@
   const btnFesta = document.getElementById('btn-festa');
   btnFesta.addEventListener('click', () => {
     festaActive = !festaActive;
+    if (festaActive) world.ultimaFesta = dayCount;
     btnFesta.classList.toggle('active', festaActive);
     btnFesta.textContent = festaActive ? 'Festa del Vino: ON' : 'Festa del Vino: OFF';
   });
@@ -3366,6 +3412,10 @@
     if (p && v.task === 'capo') {
       const b = BUILDINGS[p.id];
       return `«L’ho proposto io in vicinia: ${b.name}. Ora sorveglio che sia fatto a regola d’arte: siamo al ${Math.round(p.progress * 100)}%.»`;
+    }
+    if (v.kind === 'priest' && world.lettura && world.lettura.day === dayCount) {
+      const bv = bibbiaVoce(world.lettura.id);
+      if (bv) return `«Oggi ho letto alla messa «${bv.titolo}» (${bv.fonte}): “${primaFrase(bv.testo)}” Pensateci, e mettetelo in pratica: il bisogno di ${desKindName(bv.tema)} non si risolve con le chiacchiere.»`;
     }
     if (world.comet && dayCount - world.comet.start < 4) {
       if (v.role === 'Speziale') return '«La cometa? La osservo ogni notte e annoto come si sposta. È un corpo del cielo, non un messaggio: vedremo, ma io non credo che porti sventure.»';
@@ -3668,6 +3718,8 @@
   }
   // clic sui nomi nella scheda: si passa a quella persona (o alla sua scheda completa)
   document.getElementById('cc-memory').addEventListener('click', (e) => {
+    const bb = e.target.closest('[data-bb]');
+    if (bb) { openBibbia(bb.dataset.bb); return; }
     const a = e.target.closest('[data-pid]');
     if (!a) return;
     const v = people.get(Number(a.dataset.pid));
@@ -4304,8 +4356,8 @@
     if (!sick.length) {
       const mt = (n) => `${n} ${n === 1 ? 'morto' : 'morti'}`;
       chronicle(P.grazia
-        ? `La peste finì: i malati guarirono tutti d’un tratto, e il borgo la accolse come grazia ricevuta. Si contarono ${P.cases} malati e ${mt(P.deaths)}.`
-        : `La peste cessò. Si contarono ${P.cases} malati e ${mt(P.deaths)}. ${priestName()} celebrò una messa di ringraziamento e il borgo fece voto di una processione ogni anno.`);
+        ? `La peste finì: i malati si alzarono dal letto guariti, come dopo giorni di cure e di buona stagione. Si contarono ${P.cases} malati e ${mt(P.deaths)}.`
+        : `La peste cessò. Si contarono ${P.cases} malati e ${mt(P.deaths)}.`);
       if (P.blamed && P.blamed.length) {
         chronicle(P.deaths >= 2
           ? 'Quando si contarono i morti, si vide che la peste aveva preso borghigiani e forestieri, devoti e peccatori, senza guardare in faccia nessuno; e che fra chi aveva curato i malati c’erano anche i forestieri accusati. La colpa non era di nessuno.'
@@ -4487,7 +4539,7 @@
   //  il sindaco (capo del comune) eletto ogni anno da tutti gli adulti, il parroco paciere a Pasqua,
   //  la carta di pace dal notaio, il Podestà di Vicenza con multe e bando
   // ======================================================================
-  world.justice = { mediated: 0, priest: 0, brawls: 0, peaces: 0, broken: 0, fines: 0, bans: 0 };
+  world.justice = { mediated: 0, priest: 0, brawls: 0, brawlsRecenti: 0, peaces: 0, broken: 0, fines: 0, bans: 0 };
   world.peaces = []; world.exiles = []; world.marigoId = null; world.marigoYear = null;
   function electMarigo(yr) {
     // Elezione del sindaco: votano tutti gli abitanti maggiorenni del borgo, non più solo i capifamiglia.
@@ -4532,7 +4584,7 @@
   function setRel(a, b, x) { addRel(a, b, x - relOf(a, b)); }
   function brawl(a, b) {
     const J = world.justice;
-    J.brawls++;
+    J.brawls++; J.brawlsRecenti = (J.brawlsRecenti || 0) + 1;
     const hurt = rng() < 0.5 ? a : b;
     hurt.energy = Math.max(10, hurt.energy - 40);
     need.sicurezza = Math.min(100, need.sicurezza + 6);
@@ -4598,6 +4650,7 @@
     const M = people.get(world.marigoId);
     if (!M || !M.alive || world.marigoYear !== yr) electMarigo(yr);
     const J = world.justice, marigo = people.get(world.marigoId);
+    J.brawlsRecenti = Math.max(0, (J.brawlsRecenti || 0) - 1);   // le risse recenti pesano nel desiderio di giustizia per qualche giorno
     for (const e of world.exiles.slice()) if (dayCount >= e.until) { world.exiles.splice(world.exiles.indexOf(e), 1); returnFromExile(e); }
     const pairs = [];
     for (const a of villagers) for (const [id, x] of Object.entries(a.rel || {})) {
@@ -4632,18 +4685,20 @@
   }
 
   // ======================================================================
-  //  Messa, preghiere, desideri del borgo e grazie
+  //  Messa, preghiere, desideri del borgo, provvista e Bibbia in volgare
   //  Ogni giorno i fedeli pregano per ciò che più sentono: acqua, cibo,
-  //  salute, riparo, sicurezza. Le preghiere non hanno un effetto divino
-  //  automatico: gli esiti naturali dipendono da tempo, lavoro e caso, e le
-  //  statistiche confrontano i bisogni con gli stessi periodi di controllo.
-  //  Chi osserva il borgo può però concedere una grazia a un desiderio che
-  //  il borgo prega unito (pagina «Desideri»): è un intervento esplicito,
-  //  annotato in cronaca e tenuto fuori dalle statistiche naturali.
+  //  salute, riparo, sicurezza, giustizia, festa, lavoro. Le preghiere non
+  //  hanno un effetto divino automatico: gli esiti naturali dipendono da
+  //  tempo, lavoro e caso, e le statistiche confrontano i bisogni con gli
+  //  stessi periodi di controllo. Quando il borgo prega unito (soglie sotto)
+  //  e fa la sua parte (manutenzione, opere, cassa, paci), la provvista
+  //  arriva da sé, una volta al giorno, e finisce in cronaca come fatto
+  //  ordinario: ogni provvista porta però anche il suo rovescio.
   // ======================================================================
   world.prayers = []; world.ctrl = []; world.prayStats = { prayed: 0, answered: 0, ctrl: 0, ctrlOk: 0, granted: 0 }; world.massLast = 0;
-  world.desideri = { day: 0, total: 0, items: [], unita: 0, fervore: 0, top: null, pronto: null, cooldown: false };
+  world.desideri = { day: 0, total: 0, items: [], unita: 0, fervore: 0, top: null, pronto: null, cooldown: false, unito: false };
   world.grazie = []; world.graziaUltima = -1; world.graziaPioggia = null; world.graziaGuardia = null;
+  world.ultimaFesta = 0; world.festaProvvidenza = null; world.lettura = null;
   const DES_QUORUM = 50;      // quota minima delle preghiere del giorno perché un desiderio sia «del borgo»
   const DES_MIN_FEDELI = 5;   // almeno cinque fedeli
   const DES_FERVORE = 45;     // fede media minima dei fedeli (0–100)
@@ -4653,34 +4708,251 @@
     sicurezza: 'protezione da ladri e paure, di giorno e di notte',
     cibo: 'pane, grano e un raccolto sicuro',
     salute: 'salute, febbri e guarigione dei malati',
+    giustizia: 'paci tra le famiglie, liti sedate, rispetto delle carte',
+    festa: 'una festa per tutti, vino, canti e riposo dal lavoro',
+    lavoro: 'braccia al lavoro per la comunità: opere, bosco e cassa',
   };
-  const DES_NEEDS = NEEDS.filter(n => n.id !== 'case').map(n => n.id);
-  function desIcon(id) { return ({ acqua: '🌧', riparo: '🏠', sicurezza: '🛡', cibo: '🌾', salute: '✚' })[id] || '🙏'; }
+  const DES_NEEDS = NEEDS.filter(n => n.id !== 'case').map(n => n.id).concat(['giustizia', 'festa', 'lavoro']);
+  const DES_EXTRA_NAME = { giustizia: 'giustizia', festa: 'festa', lavoro: 'lavoro' };
+  const desKindName = (id) => NEED_NAME[id] || DES_EXTRA_NAME[id] || id;
+
+  // ----- La Bibbia in volgare: il libro letto dal parroco e citato dai paesani -----
+  const BIBBIA_LIBRI = [
+    { id: 'comandamenti', nome: 'Comandamenti', icon: '📜' },
+    { id: 'salmi', nome: 'Salmi', icon: '🎶' },
+    { id: 'vangeli', nome: 'Vangeli', icon: '✝' },
+    { id: 'santi', nome: 'Storie dei santi', icon: '🕊' },
+  ];
+  const BIBBIA_VOCI = [
+    { id: 'comandamenti', libro: 'comandamenti', titolo: 'I Dieci Comandamenti', fonte: 'Esodo, cap. XX (in volgare)', tema: 'giustizia',
+      testo: 'Io sono il Signore Dio tuo, che ti trassi fuori dalla terra d’Egitto.\n1. Non avrai altro Dio innanzi a me.\n2. Non nominare il nome di Dio invano.\n3. Ricordati del giorno del Signore per santificarlo.\n4. Onora il padre e la madre.\n5. Non uccidere.\n6. Non commettere adulterio.\n7. Non rubare.\n8. Non dire il falso contro il tuo prossimo.\n9. Non desiderare la casa del tuo prossimo.\n10. Non desiderare le cose d’altri.\nE il Signore aggiunse: «Amerai il Signore Dio tuo con tutto il cuore, e il tuo prossimo come te stesso».' },
+    // Salmi
+    { id: 'salmo_fonti', libro: 'salmi', titolo: 'Salmo delle fonti', fonte: 'Salmo XLII', tema: 'acqua',
+      testo: 'Come la cerva anela alle fonti d’acqua viva, così l’anima mia anela a Te, o Dio. La mia gola ha sete del Dio vivente: quando verrò a stare davanti a Lui? Spera in Dio, anima mia, che ancora lo loderò: Egli è salute del mio volto e mio Dio.' },
+    { id: 'salmo_seminatore', libro: 'salmi', titolo: 'Salmo del seminatore', fonte: 'Salmo CXXVI', tema: 'cibo',
+      testo: 'Chi semina nelle lacrime mieterà nella gioia. Andando andavano piangendo, portando il seme da gettare; tornando torneranno con canti, portando i loro covoni. A chi Ti teme, Signore, apri la mano e sazi ogni vivente con la tua benedizione.' },
+    { id: 'salmo_malattia', libro: 'salmi', titolo: 'Salmo dell’infermo', fonte: 'Salmo VI e LXXXIV', tema: 'salute',
+      testo: 'Miserere di me, Signore, che sono infermo: sana l’anima mia, perché ho peccato contro di Te. Visitasti la terra e l’inebriasti, la arricchisti grandemente. Abbi pietà di me, Signore, e fa’ che io risorga, ché a Te grido tutto il giorno.' },
+    { id: 'salmo_pastore', libro: 'salmi', titolo: 'Il Signore è il mio pastore', fonte: 'Salmo XXII', tema: 'sicurezza',
+      testo: 'Il Signore è il mio pastore, nulla mi manca. In pascolo d’erba fresca mi fa giacere, mi mena lungo le acque del riposo. Anche se andrò per valle d’ombra di morte, non temerò male alcuno, perché Tu sei meco: la tua verga e il tuo bastone mi danno sicurezza. Preparasti la mensa dinanzi a me, e la bontà e la misericordia mi seguiranno tutti i giorni della mia vita.' },
+    { id: 'salmo_casa', libro: 'salmi', titolo: 'Salmo della casa', fonte: 'Salmo CXXVI e Salmo XC', tema: 'riparo',
+      testo: 'Se il Signore non edifica la casa, invano faticano quelli che la fabbricano. Se il Signore non guarda la città, invano veglia la sentinella. Non temerai i terrori della notte né la freccia che vola di giorno. La casa dei giusti è fondata sopra la pietra: la pioggia scende, i fiumi straripano, i venti soffiano, ma essa non cade.' },
+    { id: 'salmo_pace', libro: 'salmi', titolo: 'Salmo della pace', fonte: 'Salmo XIV', tema: 'giustizia',
+      testo: 'Chi abiterà nella tua tenda, Signore? Chi cammina senza macchia e opera la giustizia, chi parla con verità nel suo cuore. Allontanati dal male e fa’ il bene, cerca la pace e seguila. Beati gli operatori di pace, perché saranno chiamati figli di Dio.' },
+    { id: 'salmo_festa', libro: 'salmi', titolo: 'Salmo della festa', fonte: 'Salmo CL e Salmo XXIX', tema: 'festa',
+      testo: 'Lodate il Signore nei suoi santuari, lodatelo con cembalo e voce. Tutto ciò che respira lodi il Signore. Rallegratevi nel Signore ed esultate, o giusti; risuoni la lode dei retti. Egli muta il pianto in danza, scioglie il sacco e mi cinge di letizia.' },
+    { id: 'salmo_lavoro', libro: 'salmi', titolo: 'Salmo del lavoro', fonte: 'Salmo CXXVII e Salmo LXXXIX', tema: 'lavoro',
+      testo: 'Mangerai il frutto del lavoro delle tue mani: beato te, e bene andrà per te. Invano vi alzate innanzi luce e andate a letto tardi, tu che mangi il pane del sudore; Egli dà il sonno ai suoi diletti. Sia stabile l’opera delle nostre mani: l’opera delle nostre mani rendi stabile.' },
+    // Vangeli
+    { id: 'vangelo_samaritana', libro: 'vangeli', titolo: 'La Samaritana al pozzo', fonte: 'Vangelo secondo Giovanni, cap. IV', tema: 'acqua',
+      testo: 'Gesù sedeva presso il pozzo di Giacobbe, stanco del cammino. Venne una donna di Samaria a cavare acqua, ed Egli le disse: «Dammi da bere». La donna meravigliò: «Signore, non hai secchio e il pozzo è profondo». Gesù rispose: «Chiunque beve di quest’acqua avrà sete di nuovo; ma chi berrà dell’acqua che io gli darò, non avrà sete in eterno».' },
+    { id: 'vangelo_padrenostro', libro: 'vangeli', titolo: 'Il Padre nostro', fonte: 'Vangelo secondo Matteo, cap. VI', tema: 'cibo',
+      testo: 'Padre nostro che sei nei cieli, sia santificato il tuo nome, venga il tuo regno, sia fatta la tua volontà come in cielo così in terra. Dacci oggi il nostro pane quotidiano, e rimetti a noi i nostri debiti come anche noi li rimettiamo ai nostri debitori, e non ci indurre in tentazione, ma liberaci dal male.' },
+    { id: 'vangelo_pani', libro: 'vangeli', titolo: 'La moltiplicazione dei pani', fonte: 'Vangelo secondo Giovanni, cap. VI', tema: 'cibo',
+      testo: 'Gesù prese i cinque pani e i due pesci, levò gli occhi al cielo, benedisse, spezzò i pani e li diede ai discepoli, e i discepoli alla folla. Tutti mangiarono e furono saziati; e avanzarono dodici ceste di pezzi. Erano circa cinquemila uomini, senza contare le donne e i fanciulli.' },
+    { id: 'vangelo_lebbrosi', libro: 'vangeli', titolo: 'I dieci lebbrosi', fonte: 'Vangelo secondo Luca, cap. XVII', tema: 'salute',
+      testo: 'Mentre Gesù entrava in un villaggio, gli vennero incontro dieci lebbrosi e, stando lontani, alzarono la voce: «Gesù, maestro, abbi pietà di noi». Gesù li guardò e disse: «Andate a mostrarvi ai sacerdoti». E mentre andavano furono guariti. Uno solo tornò indietro, lodando Dio a gran voce; e Gesù disse: «Non si sono trovati a tornare a lodare Dio se non questo straniero?»' },
+    { id: 'vangelo_tempesta', libro: 'vangeli', titolo: 'La tempesta sedata', fonte: 'Vangelo secondo Marco, cap. IV', tema: 'sicurezza',
+      testo: 'Venuta la sera, Gesù disse ai discepoli: «Passiamo all’altra riva». Si levò una gran tempesta di vento e le onde si rovesciavano nella barca, sì che già si empiva. Egli dormiva sopra un guanciale. Lo svegliarono dicendo: «Maestro, non ti cura di noi?» Si destò, comandò al vento e al mare, e si fece gran bonaccia. E disse: «Perché avete tanta paura? Non avete ancora fede?»' },
+    { id: 'vangelo_casa', libro: 'vangeli', titolo: 'La casa sulla roccia', fonte: 'Vangelo secondo Matteo, cap. VII', tema: 'riparo',
+      testo: 'Chiunque ascolta queste parole e le mette in opera sarà simile a un uomo prudente che fabbricò la sua casa sopra la pietra. Scese la pioggia, vennero i fiumi, soffiarono i venti e si avventarono su quella casa, ed essa non cadde, perché era fondata sopra la pietra. Chi invece ascolta e non mette in opera fabbricò sopra la sabbia: e la rovina fu grande.' },
+    { id: 'vangelo_beatitudini', libro: 'vangeli', titolo: 'Le Beatitudini', fonte: 'Vangelo secondo Matteo, cap. V', tema: 'giustizia',
+      testo: 'Beati i poveri in spirito, perché di essi è il regno dei cieli. Beati i miti, perché possiederanno la terra. Beati quelli che piangono, perché saranno consolati. Beati i misericordiosi, perché troveranno misericordia. Beati i puri di cuore, perché vedranno Dio. Beati gli operatori di pace, perché saranno chiamati figli di Dio. Beati quelli che hanno fame e sete di giustizia, perché saranno saziati.' },
+    { id: 'vangelo_samaritano', libro: 'vangeli', titolo: 'Il buon samaritano', fonte: 'Vangelo secondo Luca, cap. X', tema: 'giustizia',
+      testo: 'Un dottore della legge chiese a Gesù: «E chi è il mio prossimo?» Gesù rispose: «Un uomo scendeva da Gerusalemme a Gerico e cadde nelle mani dei ladri, che lo spogliarono e lo lasciarono mezzo morto. Passò un sacerdote, passò un levita, e tirarono oltre. Un samaritano, mosso a compassione, gli fasciò le ferite, lo caricò sul suo giumento, lo portò all’albergo e pagò per lui. Chi di questi tre ti pare si sia fatto prossimo a colui che cadde nelle mani dei ladri?» Il dottore rispose: «Colui che usò misericordia con lui». Gesù gli disse: «Va’ e fa’ anche tu di simili».' },
+    { id: 'vangelo_cana', libro: 'vangeli', titolo: 'Le nozze di Cana', fonte: 'Vangelo secondo Giovanni, cap. II', tema: 'festa',
+      testo: 'Si facevano le nozze in Cana di Galilea, e la madre di Gesù era là. Venuto a mancare il vino, Gesù disse ai servi: «Riempite le idrie d’acqua». Ed essi le riempirono fino all’orlo. Il maestro di tavola, assaggiata l’acqua divenuta vino, chiamò lo sposo e disse: «Tutti danno prima il vino buono e poi il peggiore; tu invece hai conservato il vino buono fino ad ora».' },
+    { id: 'vangelo_seminatore', libro: 'vangeli', titolo: 'La parabola del seminatore', fonte: 'Vangelo secondo Marco, cap. IV', tema: 'lavoro',
+      testo: 'Uscì il seminatore a seminare. Una parte del seme cadde sulla strada e gli uccelli la mangiarono; una parte cadde tra le pietre e non mise radice; una parte cadde tra le spine e le spine la soffocarono; una parte cadde sulla terra buona e diede frutto, chi trenta, chi sessanta, chi cento per uno. Chi ha orecchi per intendere, intenda.' },
+    { id: 'vangelo_talenti', libro: 'vangeli', titolo: 'I talenti', fonte: 'Vangelo secondo Matteo, cap. XXV', tema: 'lavoro',
+      testo: 'Un uomo partendo per fuori consegnò i suoi beni ai servi: a uno cinque talenti, a uno due, a uno uno, secondo la capacità di ciascuno. Chi ricevette cinque andò, trafficò e ne guadagnò altri cinque; e così quello dei due. Quello dell’uno andò a nascondere il denaro nella terra. Al ritorno il padrone gli disse: «Servo malvagio e pigro: perché non hai messo il mio denaro al banco?» A ciascuno sarà dato secondo che avrà fatto fruttare.' },
+    { id: 'vangelo_marta', libro: 'vangeli', titolo: 'Marta e Maria', fonte: 'Vangelo secondo Luca, cap. X', tema: 'lavoro',
+      testo: 'Mentre erano in cammino, Gesù entrò in un villaggio, e una donna di nome Marta lo ricevette nella sua casa. Ella aveva una sorella, Maria, che, seduta ai piedi del Signore, ascoltava la sua parola. Marta era occupata in molti servizi; e disse: «Signore, non ti curi che mia sorella mi ha lasciata servire da sola?» Gesù rispose: «Marta, Marta, tu ti inquieti e ti affanni per molte cose; una sola è necessaria: Maria ha scelto la parte migliore, che non le sarà tolta».' },
+    // Storie dei santi
+    { id: 'san_marco', libro: 'santi', titolo: 'San Marco evangelista', fonte: 'Storia dei santi, 25 aprile', tema: 'lavoro',
+      testo: 'San Marco evangelista, discepolo di Pietro, scrisse il Vangelo che si legge nella nostra chiesa. La tradizione racconta che a Venezia i pescatori lo videro approdare nella laguna; il leone alato, suo segno, si vede sulle insegne della Serenissima. Il suo giorno si fa festa il 25 aprile, e alla chiesa parrocchiale si benedice la terra e si prega per il buon raccolto.' },
+    { id: 'san_rocco', libro: 'santi', titolo: 'San Rocco', fonte: 'Storia dei santi, 16 agosto', tema: 'salute',
+      testo: 'San Rocco, pellegrino e taumaturgo, guariva i malati di peste. Colto egli stesso dal morbo nella città di Piacenza, fu assistito dai compagni e guarì; dopo la guarigione andò in pellegrinaggio, e in ogni contrada si alzavano altari a Lui nei giorni di contagio. Si prega per i malati e si invoca il Suo nome nei lazzaretti.' },
+    { id: 'sant_antonio', libro: 'santi', titolo: 'Sant’Antonio Abate', fonte: 'Storia dei santi, 17 gennaio', tema: 'riparo',
+      testo: 'Sant’Antonio Abate lasciò i suoi beni e si ritirò nel deserto, dove visse di preghiera e del lavoro delle sue mani. Si racconta che il fuoco gli si avvicinò senza bruciarlo, e per questo lo si invoca contro gli incendi e il fuoco nemico; si fa festa il 17 gennaio, con la benedizione degli animali e del fuoco.' },
+    { id: 'san_giovanni', libro: 'santi', titolo: 'San Giovanni Battista', fonte: 'Storia dei santi, 24 giugno', tema: 'festa',
+      testo: 'San Giovanni Battista, nato da Elisabetta e da Zaccaria, predicava nel deserto un battesimo di penitenza e diceva: «È venuto uno più forte di me». Nella notte di San Giovanni, la vigilia del 24 giugno, si accendono fuochi sulle piazze e si canta, usanza antica di questa terra; alla sua festa si benedice l’acqua e si chiede al Signore un’estate senza tempeste.' },
+    { id: 'san_martino', libro: 'santi', titolo: 'San Martino', fonte: 'Storia dei santi, 11 novembre', tema: 'giustizia',
+      testo: 'San Martino, soldato, incontrò un povero tutto nudo nel freddo dell’inverno: tratto fuori il mantello, lo tagliò in due e ne diede una metà al povero. La notte sognò Cristo vestito di quel mezzo mantello, e si fece battezzare e poi vescovo. Per la sua festa, l’11 novembre, si paga la taglia e si divide quel che si ha; e a chi domanda non si nega invano un tozzo di pane.' },
+    { id: 'san_vincenzo', libro: 'santi', titolo: 'San Vincenzo martire', fonte: 'Storia dei santi, 22 gennaio', tema: 'sicurezza',
+      testo: 'San Vincenzo, diacono di Saragozza, fu arrestato e condannato per la fede. In carcere fu gettato in un letamaio e tormentato, ma non rinnegò il nome di Cristo; e a Vicenza, città che lo ha per patrono, il popolo lo invoca ancora nei giorni di peste e di fame.' },
+  ];
+  function bibbiaVoce(id) { return BIBBIA_VOCI.find(v => v.id === id) || null; }
+  function primaFrase(t) {
+    const s0 = String(t).split('\n')[0];
+    const m = s0.match(/^.*?[.!?](?:\s|$)/);
+    const s = (m ? m[0] : s0).trim();
+    return s.length > 130 ? s.slice(0, 127) + '…' : s;
+  }
+  function scegliLettura() {
+    const temi = [...new Set(BIBBIA_VOCI.map(v => v.tema))];
+    let best = null, bs = -1e9;
+    for (const t of temi) {
+      const s = desBisogno(t) + (t === 'salute' && world.plague ? 100 : 0) + rng() * 18;
+      if (s > bs) { bs = s; best = t; }
+    }
+    const cand = BIBBIA_VOCI.filter(v => v.tema === best);
+    const v = cand.length ? pick(cand) : BIBBIA_VOCI[0];
+    world.lettura = { day: dayCount, id: v.id, titolo: v.titolo, fonte: v.fonte, tema: v.tema };
+    return world.lettura;
+  }
+  function desIcon(id) { return ({ acqua: '🌧', riparo: '🏠', sicurezza: '🛡', cibo: '🌾', salute: '✚', giustizia: '⚖', festa: '🍇', lavoro: '⚒' })[id] || '🙏'; }
   function desLabel(id) {
     if (id === 'acqua') return (currentWeatherIdx === 0 || need.acqua >= 55) ? 'Pioggia per i campi' : 'Acqua buona al pozzo';
     if (id === 'cibo') return (seasonW.inverno > 0.5 || seasonW.autunno > 0.5 || need.cibo >= 55) ? 'Pane per il borgo' : 'Raccolto abbondante';
     if (id === 'salute') return world.plague ? 'Fine della peste' : 'Salute per i malati';
     if (id === 'sicurezza') return 'Protezione da ladri e paure';
     if (id === 'riparo') return 'Tetti saldi contro le intemperie';
+    if (id === 'giustizia') return 'Pace e buon governo';
+    if (id === 'festa') return 'Festa del Vino in piazza';
+    if (id === 'lavoro') return 'Giornata di lavoro comune';
     return NEED_NAME[id] || id;
   }
   function desEffect(id) {
-    if (id === 'acqua') return { breve: 'pioverà per due giorni e l’acqua tornerà buona', testo: 'Cadde una pioggia abbondante per due giorni: il pozzo risalì e i campi bevvero.' };
-    if (id === 'cibo') return { breve: 'il bisogno di cibo scenderà di 35', testo: 'Le ceste e i granai si riempirono all’improvviso: pane e grano per tutto il borgo.' };
-    if (id === 'salute') return world.plague
-      ? { breve: 'tutti i malati guariranno e la peste avrà fine', testo: 'I malati di peste si alzarono dal letto guariti, e la peste finì.' }
-      : { breve: 'il bisogno di salute scenderà di 35', testo: 'Le febbri si placarono e i malati tornarono a camminare.' };
-    if (id === 'sicurezza') return { breve: 'la guardia veglierà per due notti senza fallo', testo: 'Per due notti la guardia vegliò con occhi più acuti: i ladri non trovarono scampo.' };
-    if (id === 'riparo') return { breve: 'il bisogno di riparo scenderà di 32', testo: 'Tetti e case furono rimessi in sesto come per incanto, e la pioggia non entrò più.' };
-    return { breve: 'il bisogno collegato scenderà', testo: 'Una grazia raggiunse il borgo.' };
+    if (id === 'acqua') return {
+      breve: 'pioverà per due giorni e l’acqua tornerà buona',
+      testo: 'Cadde una pioggia abbondante per due giorni: il pozzo risalì e i campi bevvero.',
+      contraBreve: 'l’acqua batte sui tetti mal riparati e bagna la legna (riparo +6, legna −2)',
+      contraTesto: 'Ma la pioggia batteva sui tetti mal riparati e infradiciò la legna nel magazzino: qualche tetto gocciolava (riparo +6, legna −2).',
+    };
+    if (id === 'cibo') return {
+      breve: 'il bisogno di cibo scenderà di 35',
+      testo: 'Le ceste e i granai si riempirono: pane e grano per tutto il borgo.',
+      contraBreve: 'col grano che avanza i topi si fanno arditi (salute +4)',
+      contraTesto: 'Ma col grano che avanzava i topi si fecero arditi e qualche febbre entrò nelle case (salute +4).',
+    };
+    if (id === 'salute') return world.plague ? {
+      breve: 'tutti i malati guariranno e la peste avrà fine',
+      testo: 'I malati di peste si alzarono dal letto guariti, e la peste finì.',
+      contraBreve: 'molti ci vedono un segno del cielo: superstizione su (malocchio +0.06) ed energia −8 ai guariti',
+      contraTesto: 'Ma molti ci videro un segno del cielo e trascurarono le regole: la superstizione crebbe (malocchio +0.06), e i guariti tornarono subito ai campi affaticati (energia −8).',
+    } : {
+      breve: 'il bisogno di salute scenderà di 35',
+      testo: 'Le febbri si placarono e i malati tornarono a camminare.',
+      contraBreve: 'si crede di più al malocchio (malocchio +0.06) e i guariti si stancano (energia −8)',
+      contraTesto: 'Ma molti ci videro un segno del cielo e trascurarono le regole: la superstizione crebbe (malocchio +0.06), e i guariti tornarono subito ai campi affaticati (energia −8).',
+    };
+    if (id === 'sicurezza') return {
+      breve: 'la guardia veglierà per due notti senza fallo',
+      testo: 'Per due notti la guardia vegliò con occhi più acuti: i ladri non trovarono scampo.',
+      contraBreve: 'le ronde serrate insospettiscono: si guarda male ogni forestiero (pregiudizio +0.04)',
+      contraTesto: 'Ma le ronde serrate insospettirono tutti: si cominciò a guardare male ogni forestiero (pregiudizio +0.04) e il coprifuoco pesava di più.',
+    };
+    if (id === 'riparo') return {
+      breve: 'il bisogno di riparo scenderà di 32',
+      testo: 'Tetti e case furono rimessi in sesto, e la pioggia non entrò più.',
+      contraBreve: 'per far presto si consuma la legna di riserva e si trascurano le altre opere (legna −3, sicurezza +3)',
+      contraTesto: 'Ma per fare presto si consumò la legna di riserva e si trascurò il resto delle opere (legna −3, sicurezza +3).',
+    };
+    if (id === 'giustizia') return {
+      breve: 'le paci tra le famiglie torneranno e le liti si spengono',
+      testo: 'Il sindaco e il parroco radunarono in piazza i più litigiosi: le paci furono fatte davanti a tutti, e le liti si spensero.',
+      contraBreve: 'le paci imposte durano poco: chi si sente in torto cova rancore (relazioni −0.2)',
+      contraTesto: 'Ma le paci fatte per forza durano poco: chi si sentì in torto covò rancore (relazioni −0.2) e si disse che il Podestà avrebbe dovuto giudicare lui.',
+    };
+    if (id === 'festa') return {
+      breve: 'una festa in piazza per tutti, con un giorno di riposo',
+      testo: 'Il borgo fece festa in piazza: vino, canti e un giorno di riposo per tutti.',
+      contraBreve: 'si mangia e si beve di più (cibo +8, cassa −2) e il vino accende qualche lite',
+      contraTesto: 'Ma si mangiò e si bevve più del solito: il grano calò (cibo +8), il vino costò alla cassa (−2 ducati) e più d’uno alzò il gomito.',
+    };
+    if (id === 'lavoro') return {
+      breve: 'cassa +6 ducati, legna +4 carri e cantiere più avanti',
+      testo: 'Il borgo lavorò tutto il giorno insieme: legna, opere e ducati in cassa.',
+      contraBreve: 'è fatica per tutti (energia −10), qualcuno si fa male e la messa resta più vuota',
+      contraTesto: 'Ma fu fatica per tutti: la sera le braccia erano stanche (energia −10), qualcuno si fece male a lavorare e la domenica la chiesa restò più vuota.',
+    };
+    return { breve: 'il bisogno collegato scenderà', testo: 'Una provvista raggiunse il borgo.', contraBreve: '', contraTesto: '' };
+  }
+  let litiCache = { day: -1, n: 0 };
+  function litiAperte() {
+    if (litiCache.day === dayCount) return litiCache.n;
+    let n = 0;
+    for (const a of villagers) for (const [id, x] of Object.entries(a.rel || {})) {
+      if (x >= -0.3) continue;
+      const b = people.get(+id);
+      if (b && b.alive && b.id > a.id) n++;
+    }
+    litiCache = { day: dayCount, n };
+    return n;
+  }
+  function energiaMedia() {
+    const ad = villagers.filter(v => v.age >= 16);
+    return ad.length ? ad.reduce((s, v) => s + (v.energy || 0), 0) / ad.length : 60;
+  }
+  function desBisogno(id) {
+    if (id === 'giustizia') return clamp(litiAperte() * 12 + (world.justice.brawlsRecenti || 0) * 8, 0, 100);
+    if (id === 'festa') return clamp((dayCount - (world.ultimaFesta ?? 0)) * 5 + Math.max(0, 55 - energiaMedia()), 0, 100);
+    if (id === 'lavoro') return clamp((40 - world.cassa) * 2 + (world.project ? 0 : 10) + (seasonW.inverno > 0.5 ? 12 : 0), 0, 100);
+    return need[id] || 0;
+  }
+  function desSforzo(id) {
+    const pct = (x) => `${Math.round(x * 100)}%`;
+    if (id === 'acqua') {
+      const e = manutEff('acqua');
+      return e >= 0.6 ? { ok: true, why: `pozzi, cisterna e roggia sono tenuti (manutenzione dell’acqua al ${pct(e)})` }
+        : { ok: false, why: `la manutenzione dell’acqua è al ${pct(e)}: prima pozzi e cisterna vanno tenuti (serve almeno il 60%)` };
+    }
+    if (id === 'cibo') {
+      const ok = !!(has('granaio') || has('mulino') || has('roggia') || has('aratro') || (world.oggetti && world.oggetti.aratro > 0));
+      return ok ? { ok: true, why: 'il borgo ha granaio, mulino, roggia o aratro per far rendere i campi' }
+        : { ok: false, why: 'senza granaio, mulino, roggia o aratro i campi non rendono: servono opere e attrezzi' };
+    }
+    if (id === 'salute') {
+      const ok = !!(has('lazzaretto') || has('orto') || has('filtro') || hasScoperta('sapone') || manutEff('fogne') >= 0.6);
+      return ok ? { ok: true, why: 'fognature tenute, erbe, lazzaretto o sapone: il borgo cura e previene' }
+        : { ok: false, why: `fognature trascurate e nessun rimedio (lazzaretto, orto, filtro o sapone): la manutenzione delle fognature è al ${pct(manutEff('fogne'))}` };
+    }
+    if (id === 'sicurezza') {
+      const g = villagers.some(v => v.kind === 'guard'), e = manutEff('guardia');
+      return g && e >= 0.6 ? { ok: true, why: `la guardia è in servizio e pagata (manutenzione al ${pct(e)})` }
+        : { ok: false, why: g ? `la guardia non è pagata abbastanza: manutenzione al ${pct(e)} (serve almeno il 60%)` : 'non c’è nessuna guardia a fare la ronda' };
+    }
+    if (id === 'riparo') {
+      const e = manutEff('strade');
+      return (e >= 0.6 || has('argini')) ? { ok: true, why: `strade, mura e portoni sono tenuti (manutenzione al ${pct(e)})` }
+        : { ok: false, why: `strade, mura e portoni sono trascurati (manutenzione al ${pct(e)}): prima vanno rimessi in ordine (serve almeno il 60%)` };
+    }
+    if (id === 'giustizia') {
+      const M = people.get(world.marigoId);
+      const paci = (world.justice.mediated || 0) + (world.justice.priest || 0) + (world.justice.peaces || 0);
+      return M && M.alive && paci >= 1 ? { ok: true, why: `il sindaco ${M.name} è in carica e in paese si sono già fatte ${paci} paci` }
+        : { ok: false, why: !M || !M.alive ? 'non c’è un sindaco in carica che metta pace' : 'nessuno ha ancora fatto pace in paese: serve almeno una pace già fatta da sindaco, parroco o notaio' };
+    }
+    if (id === 'festa') {
+      const ok = world.cassa >= 3 && world.legna >= 2 && villagers.filter(v => v.age >= 16).length >= 6;
+      return ok ? { ok: true, why: `in cassa ci sono ${Math.round(world.cassa)} ducati e la legna basta per la festa` }
+        : { ok: false, why: `per la festa servono almeno 3 ducati in cassa e 2 carri di legna (ora ${Math.round(world.cassa * 10) / 10} ducati e ${Math.floor(world.legna)} carri)` };
+    }
+    if (id === 'lavoro') {
+      const braccia = villagers.filter(v => v.age >= 16 && v.age < 70 && v.kind !== 'priest').length;
+      const ok = braccia >= 10 && world.legna >= 2;
+      return ok ? { ok: true, why: `${braccia} braccia valide e la legna per gli attrezzi` }
+        : { ok: false, why: `servono almeno 10 braccia valide e 2 carri di legna (ora ${braccia} braccia e ${Math.floor(world.legna)} carri)` };
+    }
+    return { ok: true, why: '' };
   }
   function desWeight(v, id) {
-    let w = Math.pow(Math.max(need[id] || 0, 3), 1.5);
+    let w = Math.pow(Math.max(desBisogno(id), 3), 1.5);
     if (id === 'salute' && (world.plague || world.cityPlague)) w *= 3.4;
     if (id === 'acqua' && (currentWeatherIdx === 0 || seasonW.estate > 0.5)) w *= 2.0;
     if (id === 'cibo' && (seasonW.inverno > 0.5 || seasonW.autunno > 0.5)) w *= 1.45;
     if (id === 'riparo' && (currentWeatherIdx === 3 || (world.floodDay && dayCount - world.floodDay <= 3))) w *= 2.0;
     if (id === 'sicurezza' && (world.plague || world.cityPlague || need.sicurezza >= 60)) w *= 1.4;
+    if (id === 'giustizia' && (world.justice.brawlsRecenti || 0) > 0) w *= 1.5;
+    if (id === 'festa' && energiaMedia() < 50) w *= 1.5;
+    if (id === 'lavoro' && world.cassa < 10) w *= 1.6;
+    if (world.lettura && world.lettura.day === dayCount && world.lettura.tema === id) w *= 1.2;   // la lettura del giorno scalda il cuore verso quel desiderio
+    if (v && v.traits) {
+      if (id === 'lavoro' && v.traits.prud > 0.6) w *= 1.25;
+      if (id === 'festa' && v.traits.curio > 0.6) w *= 1.2;
+      if (id === 'giustizia' && v.traits.test > 0.6) w *= 0.8;
+    }
     return w;
   }
   function chooseDesire(v) {
@@ -4706,22 +4978,30 @@
     })).sort((a, b) => b.quota - a.quota || b.n - a.n);
     const top = items[0] || null;
     const cooldown = world.graziaUltima === dayCount;
-    const pronto = top && !cooldown && top.quota >= DES_QUORUM && top.n >= DES_MIN_FEDELI && top.fede >= DES_FERVORE ? top.need : null;
-    world.desideri = { day: dayCount, total: totalN, items, unita: top ? top.quota : 0, fervore: totalN ? Math.round(fedeTot / totalN * 100) : 0, top: top ? top.need : null, pronto, cooldown };
+    const unito = !!(top && top.quota >= DES_QUORUM && top.n >= DES_MIN_FEDELI && top.fede >= DES_FERVORE);
+    const pronto = unito && !cooldown && desSforzo(top.need).ok ? top.need : null;
+    world.desideri = { day: dayCount, total: totalN, items, unita: top ? top.quota : 0, fervore: totalN ? Math.round(fedeTot / totalN * 100) : 0, top: top ? top.need : null, pronto, cooldown, unito };
     return world.desideri;
   }
-  function concediGrazia(needId) {
+  // La provvista non è un dono dall'alto né un intervento di chi guarda il borgo:
+  // quando il borgo prega unito e fa la sua parte (opere, manutenzione, cassa, paci),
+  // il bisogno cala da sé, una volta al giorno, e la cronaca lo racconta come fatto
+  // ordinario, rovescio compreso. Niente processioni né ringraziamenti speciali.
+  function provvidenza(needId) {
     const D = aggiornaDesideri();
     const it = D.items.find(i => i.need === needId);
     if (!it) return { ok: false, why: 'Oggi nessuno prega per questo desiderio.' };
-    if (D.cooldown) return { ok: false, why: 'Una grazia è già stata concessa oggi: il borgo deve tornare a pregare.' };
-    if (D.pronto !== needId) {
+    if (D.cooldown) return { ok: false, why: 'Oggi il borgo ha già avuto la sua provvista: domani tornerà a pregare e a fare la sua parte.' };
+    if (!D.unito || D.top !== needId) {
       if (it.quota < DES_QUORUM) return { ok: false, why: `Il borgo non è ancora unito: ${it.quota}% delle preghiere (serve almeno ${DES_QUORUM}%).` };
       if (it.n < DES_MIN_FEDELI) return { ok: false, why: `Troppo pochi fedeli: ${it.n} (servono almeno ${DES_MIN_FEDELI}).` };
       if (it.fede < DES_FERVORE) return { ok: false, why: `Fervore troppo tiepido: ${it.fede}% (serve almeno ${DES_FERVORE}%).` };
-      return { ok: false, why: 'Il desiderio non è pronto.' };
+      return { ok: false, why: 'Un altro desiderio raccoglie più preghiere.' };
     }
+    const sf = desSforzo(needId);
+    if (!sf.ok) return { ok: false, why: `Il borgo non fa la sua parte: ${sf.why}.` };
     const label = desLabel(needId), eff = desEffect(needId);
+    // --- la provvista: effetto principale ---
     if (needId === 'acqua') { need.acqua = clamp(need.acqua - 32, 0, 100); world.graziaPioggia = dayCount + 1; }
     else if (needId === 'cibo') { need.cibo = clamp(need.cibo - 35, 0, 100); }
     else if (needId === 'salute') {
@@ -4733,7 +5013,63 @@
     }
     else if (needId === 'sicurezza') { need.sicurezza = clamp(need.sicurezza - 32, 0, 100); world.graziaGuardia = dayCount + 1; }
     else if (needId === 'riparo') { need.riparo = clamp(need.riparo - 32, 0, 100); }
-    // le preghiere esaudite restano in cronaca ma fuori dalle statistiche naturali
+    else if (needId === 'giustizia') {
+      const coppie = [];
+      for (const a of villagers) for (const [id, x] of Object.entries(a.rel || {})) {
+        if (x >= -0.3) continue;
+        const b = people.get(+id);
+        if (!b || !b.alive || b.id <= a.id) continue;
+        coppie.push([a, b, Math.max(x, relOf(b, a))]);
+      }
+      coppie.sort((p, q) => p[2] - q[2]);
+      let paci = 0;
+      for (const [a, b] of coppie.slice(0, 3)) {
+        makePeace(a, b, 0.5);
+        addRel(a, b, -0.2); addRel(b, a, -0.2);   // il rancore di chi si sente in torto resta
+        paci++;
+      }
+      world.justice.brawlsRecenti = 0;
+      world.justice.mediated += paci;
+      need.sicurezza = clamp(need.sicurezza - 6, 0, 100);
+    }
+    else if (needId === 'festa') {
+      world.ultimaFesta = dayCount; world.festaProvvidenza = dayCount;
+      for (const v of villagers) if (v.age >= 16) { v.energy = Math.min(100, v.energy + 15); if (v.kind !== 'priest') v.faith = clamp(v.faith + 0.015, 0, 0.99); }
+      need.sicurezza = clamp(need.sicurezza - 4, 0, 100);
+    }
+    else if (needId === 'lavoro') {
+      world.cassa += 6; world.incomeTot += 6; world.legna += 4;
+      if (world.project) world.project.progress = Math.min(0.99, world.project.progress + 0.12);
+      need.riparo = clamp(need.riparo - 4, 0, 100);
+    }
+    // --- la controindicazione: ogni provvista ha il suo rovescio ---
+    if (needId === 'acqua') { need.riparo = clamp(need.riparo + 6, 0, 100); world.legna = Math.max(0, world.legna - 2); }
+    else if (needId === 'cibo') { need.salute = clamp(need.salute + 4, 0, 100); }
+    else if (needId === 'salute') {
+      for (const v of villagers) {
+        if (v.sup) v.sup.malocchio = Math.min(1, (v.sup.malocchio || 0) + 0.06);
+        if (v.age >= 16) v.energy = Math.max(5, v.energy - 8);
+      }
+    }
+    else if (needId === 'sicurezza') {
+      for (const v of villagers) if (v.age >= 15) v.prejudice = Math.min(0.95, (v.prejudice || 0) + 0.04);
+    }
+    else if (needId === 'riparo') { world.legna = Math.max(0, world.legna - 3); need.sicurezza = clamp(need.sicurezza + 3, 0, 100); }
+    else if (needId === 'festa') {
+      need.cibo = clamp(need.cibo + 8, 0, 100); world.cassa -= 2;
+      const ad = villagers.filter(v => v.age >= 16 && v.kind !== 'priest');
+      if (ad.length >= 2 && rng() < 0.35) {
+        const a = pick(ad), b = pick(ad.filter(o => o !== a));
+        if (b) { addRel(a, b, -0.15); addRel(b, a, -0.12); }
+      }
+    }
+    else if (needId === 'lavoro') {
+      let ferito = null;
+      for (const v of villagers) if (v.age >= 16 && v.age < 65) { v.energy = Math.max(5, v.energy - 10); if (!ferito || v.age < ferito.age) ferito = v; }
+      if (ferito && rng() < 0.4) ferito.energy = Math.max(5, ferito.energy - 25);
+      for (const v of villagers) if (v.age >= 16 && v.kind !== 'priest') v.faith = clamp(v.faith - 0.01, 0.05, 0.99);
+    }
+    // le preghiere di oggi per questo desiderio sono esaudite e restano fuori dalle statistiche naturali
     for (const p of world.prayers) {
       if (p.day !== dayCount || p.grace || p.need !== needId) continue;
       p.grace = true;
@@ -4741,16 +5077,16 @@
       if (v && v.alive && v.kind !== 'priest') v.faith = clamp(v.faith + 0.05, 0, 0.99);
     }
     world.graziaUltima = dayCount;
-    const rec = { day: dayCount, need: needId, label, icon: desIcon(needId), n: it.n, quota: it.quota, fede: it.fede, testo: eff.testo };
+    const rec = { day: dayCount, need: needId, label, icon: desIcon(needId), n: it.n, quota: it.quota, fede: it.fede, testo: eff.testo, contra: eff.contraTesto };
     world.grazie.push(rec);
     if (world.grazie.length > 40) world.grazie.splice(0, world.grazie.length - 40);
-    chronicle(`In chiesa ${it.n} fedeli su ${D.total} (${it.quota}%) pregavano uniti per «${label.toLowerCase()}». Una grazia fu concessa: ${eff.testo}`);
-    pushBrainLog(`✨ <b>Grazia concessa</b>: ${label} — ${eff.testo}`, 'faith');
-    showToast('GRAZIA', `${label} · ${eff.testo}`);
+    chronicle(`In chiesa ${it.n} fedeli su ${D.total} (${it.quota}%) pregavano uniti per «${label.toLowerCase()}», e il borgo faceva la sua parte: ${sf.why}. ${eff.testo} ${eff.contraTesto}`);
+    pushBrainLog(`${desIcon(needId)} <b>Provvista</b>: ${label} — ${eff.testo} <i>Rovescio: ${eff.contraTesto}</i>`, 'faith');
+    showToast('PROVVISTA', `${label} · ${eff.testo}`);
     ringBells(4);
     aggiornaDesideri();
     if (obsOpen && obsTab === 'desideri') renderDesideri();
-    return { ok: true, label, testo: eff.testo, rec };
+    return { ok: true, label, testo: eff.testo, contra: eff.contraTesto, rec };
   }
   const confName = (v) => v.conf === 'ortodossa' ? 'cristiana di rito greco' : 'cristiana di rito latino';
   function attendsMass(v) {
@@ -4770,6 +5106,9 @@
   function faithDaily() {
     const st = world.prayStats;
     if (st.granted == null) st.granted = 0;
+    // la lettura del giorno: il parroco apre la Bibbia in volgare dove il borgo sente di più
+    const L = scegliLettura();
+    logEvent('fede', `In canonica ${priestName()} legge ai fedeli «${L.titolo}» (${L.fonte}): il tema del giorno è ${desKindName(L.tema)}.`);
     // le preghiere fatte un mese fa: il bisogno è davvero calato?
     const due = world.prayers.filter(p => dayCount - p.day >= 2);
     if (due.length) {
@@ -4785,7 +5124,7 @@
           }
           continue;
         }
-        const ok = need[p.need] <= p.start - 10;
+        const ok = desBisogno(p.need) <= (typeof p.start === 'number' ? p.start : 100) - 10;
         if (v && v.alive) {
           if (ok) { v.answered = (v.answered || 0) + 1; if (v.kind !== 'priest') v.faith = Math.min(0.99, v.faith + 0.02); }
           else { v.unanswered = (v.unanswered || 0) + 1; if (v.kind !== 'priest') v.faith = Math.max(0.05, v.faith - 0.006); }
@@ -4795,8 +5134,8 @@
         per[p.need] = (per[p.need] || 0) + 1;
       }
       world.prayers = world.prayers.filter(p => dayCount - p.day < 2);
-      const perTxt = Object.entries(per).map(([n, c]) => `${c} per ${NEED_NAME[n].toLowerCase()}`).join(', ');
-      logEvent('preghiera', `Un mese dopo le preghiere${perTxt ? ` (${perTxt})` : ''}: in ${si} casi il bisogno è calato, in ${no} no${grazieD ? `; ${grazieD} preghiere furono esaudite da una grazia (contate a parte)` : ''}.`);
+      const perTxt = Object.entries(per).map(([n, c]) => `${c} per ${desKindName(n).toLowerCase()}`).join(', ');
+      logEvent('preghiera', `Un mese dopo le preghiere${perTxt ? ` (${perTxt})` : ''}: in ${si} casi il bisogno è calato, in ${no} no${grazieD ? `; ${grazieD} preghiere andarono a buon fine con la provvista del borgo (contate a parte)` : ''}.`);
     }
     // confronto: come vanno i bisogni alti negli stessi periodi, a prescindere dalle preghiere
     for (const c of world.ctrl.filter(c => dayCount - c.day >= 2)) { st.ctrl++; if (need[c.need] <= c.start - 10) st.ctrlOk++; }
@@ -4806,23 +5145,29 @@
     // bisogni alti di oggi: si registrano per il confronto naturale
     const hi = NEEDS.filter(n => n.id !== 'case' && need[n.id] >= 30).sort((a, b) => need[b.id] - need[a.id]);
     for (const n of hi) world.ctrl.push({ need: n.id, day: dayCount, start: need[n.id] });
-    // ogni fedele prega per ciò che più sente: il desiderio più pesante ha più probabilità
+    // ogni fedele prega per ciò che più sente: il desiderio più pesante ha più probabilità;
+    // il parroco, che ha letto il passo del giorno, indica quel tema alla messa
     let nuove = 0;
     for (const v of villagers) {
       if (v.age < 12 || world.prayers.some(p => p.who === v.id && p.day === dayCount && !p.grace)) continue;
       const prob = v.kind === 'priest' ? 0.75 : clamp(v.faith * 0.6, 0, 0.6);
       if (rng() < prob) {
-        const target = chooseDesire(v);
-        world.prayers.push({ who: v.id, need: target, day: dayCount, start: need[target] });
+        const target = (v.kind === 'priest' && rng() < 0.55) ? L.tema : chooseDesire(v);
+        world.prayers.push({ who: v.id, need: target, day: dayCount, start: desBisogno(target) });
         v.prayed = (v.prayed || 0) + 1;
         v.energy = Math.min(100, v.energy + 6);            // il conforto della preghiera
         nuove++;
       }
     }
-    const D = aggiornaDesideri();
+    let D = aggiornaDesideri();
     if (nuove) {
       const top = D.items[0];
-      logEvent('preghiera', `Oggi ${nuove} fedeli hanno pregato: ${D.items.map(i => `${i.quota}% per ${NEED_NAME[i.need].toLowerCase()}`).join(', ')}.${top ? ` Il desiderio più sentito: ${desLabel(top.need).toLowerCase()} (${top.quota}%).` : ''}`);
+      logEvent('preghiera', `Oggi ${nuove} fedeli hanno pregato: ${D.items.map(i => `${i.quota}% per ${desKindName(i.need).toLowerCase()}`).join(', ')}.${top ? ` Il desiderio più sentito: ${desLabel(top.need).toLowerCase()} (${top.quota}%).` : ''}`);
+    }
+    // la provvista: se il borgo prega unito e fa la sua parte, il bisogno cala da sé, una al giorno
+    if (D.pronto && !D.cooldown) {
+      const rr = provvidenza(D.pronto);
+      if (rr.ok) D = world.desideri;
     }
   }
   function churchInfo() {
@@ -4834,16 +5179,28 @@
     const greci = villagers.filter(v => v.conf === 'ortodossa');
     const D = aggiornaDesideri();
     const top = D.items[0];
-    const oggiTxt = top
-      ? `Oggi il desiderio più pregato è <b>${esc(desLabel(top.need))}</b>: ${top.quota}% delle preghiere, ${top.n} fedeli, fede media ${top.fede}%.${D.pronto ? ' Il borgo è unito: si può concedere una grazia dalla pagina «Desideri».' : ''}`
-      : 'Oggi nessuno ha ancora pregato.';
+    const L = world.lettura && world.lettura.day === dayCount ? world.lettura : null;
+    const letturaTxt = L ? `Oggi ${priestName()} legge «<b>${esc(L.titolo)}</b>» (${esc(L.fonte)}), sul tema: ${esc(desKindName(L.tema))}. <span class="pl-in" data-bb="${esc(L.id)}">Apri la Bibbia</span>.` : '';
+    let oggiTxt;
+    if (top) {
+      const sf = desSforzo(top.need);
+      const pct = (x) => `${Math.round(x * 100)}%`;
+      oggiTxt = `Oggi il desiderio più pregato è <b>${esc(desLabel(top.need))}</b>: ${top.quota}% delle preghiere, ${top.n} fedeli, fede media ${top.fede}%.`
+        + (D.cooldown ? ' La provvista del giorno è già arrivata: domani si torna a pregare e a lavorare.'
+          : D.pronto ? ` Il borgo è unito e fa la sua parte (${esc(sf.why)}): la provvista arriverà da sé, e la cronaca la racconterà come ogni altro fatto del borgo.`
+            : D.unito ? ` Il borgo è unito, ma non fa ancora la sua parte: ${esc(sf.why)}.`
+              : ' Il borgo non è ancora unito abbastanza in questa preghiera.');
+    } else {
+      oggiTxt = 'Oggi nessuno ha ancora pregato.';
+    }
     return `Vi officia <b>${priestName()}</b>, che abita in canonica.<br>
       Dall’inizio della cronaca: <b>${world.births}</b> battesimi, <b>${world.marriages || 0}</b> nozze, <b>${world.deaths}</b> funerali.<br>
       <strong>Alla messa del mattino:</strong> ${world.massLast || 0} fedeli. I più devoti: ${devoti.map(v => `${link(v)} (${Math.round(v.faith * 100)}%)`).join(', ')}.<br>
       ${greci.length ? `In casa pregano anche ${greci.length} ${greci.length === 1 ? 'persona di rito greco, venuta' : 'persone di rito greco, venute'} dalla città sul mare: lo stesso Dio cristiano, con un altro rito.<br>` : ''}
+      ${letturaTxt ? `<strong>Lettura del giorno:</strong> ${letturaTxt}<br>` : ''}
       <strong>Desideri del borgo:</strong> ${oggiTxt}<br>
       <strong>Preghiere e risposte:</strong> ${st.prayed ? `${st.prayed} preghiere per i bisogni del borgo; un mese dopo il bisogno era calato nel <b>${rate}%</b> dei casi. Negli stessi periodi i bisogni alti, a prescindere dalle preghiere, sono calati nel <b>${ctrl ?? '—'}%</b> dei casi.` : 'ancora nessuna preghiera arrivata a scadenza.'}${world.prayers.length ? ` In attesa: ${world.prayers.length}.` : ''}<br>
-      <i>Le preghiere, da sole, non cambiano i bisogni: ciò che accade dipende da tempo, lavoro e caso. Chi osserva il borgo può concedere una grazia a un desiderio pregato unito (pagina «Desideri»): le grazie sono interventi espliciti, annotati in cronaca e tenuti fuori dalle statistiche naturali qui sopra.${st.granted ? ` Grazie concesse finora: ${st.granted} preghiere esaudite per grazia.` : ''}</i>`;
+      <i>Le preghiere, da sole, non cambiano i bisogni: ciò che accade dipende da tempo, lavoro e caso. Quando il borgo prega unito e fa la sua parte (opere, manutenzione, cassa, paci), la provvista arriva da sé, una volta al giorno, con il suo rovescio: resta in cronaca e fuori dalle statistiche naturali qui sopra.${st.granted ? ` Preghiere andate a buon fine con la provvista finora: ${st.granted}.` : ''}</i>`;
   }
 
   // ======================================================================
@@ -5371,6 +5728,7 @@
           prayStats: world.prayStats, prayers: world.prayers, ctrl: world.ctrl, massLast: world.massLast,
           grazie: world.grazie || [], graziaUltima: world.graziaUltima ?? -1,
           graziaPioggia: world.graziaPioggia || null, graziaGuardia: world.graziaGuardia || null,
+          ultimaFesta: world.ultimaFesta || 0, festaProvvidenza: world.festaProvvidenza ?? null, lettura: world.lettura || null,
           trees: TREES.map(t => [t.state === 'stump' ? 1 : 0, Math.round(t.regrowAt)]) },
         project: p ? { id: p.id, progress: p.progress, proposer: p.proposer.id, withFilter: p.withFilter, stage: p.stage } : null,
         living: villagers.map(v => packPerson(v)),
@@ -5436,6 +5794,9 @@
         world.graziaUltima = typeof e.graziaUltima === 'number' ? e.graziaUltima : -1;
         world.graziaPioggia = e.graziaPioggia || null;
         world.graziaGuardia = e.graziaGuardia || null;
+        world.ultimaFesta = typeof e.ultimaFesta === 'number' ? e.ultimaFesta : 0;
+        world.festaProvvidenza = typeof e.festaProvvidenza === 'number' ? e.festaProvvidenza : null;
+        world.lettura = e.lettura && bibbiaVoce(e.lettura.id) ? e.lettura : null;
         aggiornaDesideri();
         (e.trees || []).forEach((t, i) => { if (TREES[i]) { TREES[i].state = t[0] ? 'stump' : 'tree'; TREES[i].regrowAt = t[1]; } });
       }
@@ -5543,6 +5904,55 @@
     }
   });
   window.addEventListener('beforeunload', saveState);
+
+  // ======================================================================
+  //  La Bibbia in volgare: il libro che il parroco legge alla messa e che i
+  //  paesani citano per strada. Si apre dall'alto, dalla chiesa e dalle voci.
+  // ======================================================================
+  const bbEl = document.getElementById('bibbia');
+  let bbOpen = false, bbLibro = 'vangeli', bbVoce = null;
+  function renderBibbia() {
+    const tabs = BIBBIA_LIBRI.map(l => `<button data-bbl="${l.id}" class="${l.id === bbLibro ? 'on' : ''}">${l.icon} ${esc(l.nome)}</button>`).join('');
+    const tb = document.getElementById('bb-tabs');
+    if (tb._h !== tabs) { tb.innerHTML = tabs; tb._h = tabs; }
+    const voci = BIBBIA_VOCI.filter(v => v.libro === bbLibro);
+    if (!bbVoce || !voci.includes(bbVoce)) bbVoce = voci[0] || null;
+    const toc = voci.map(v => `<button data-bbv="${v.id}" class="${bbVoce && bbVoce.id === v.id ? 'on' : ''}">${esc(v.titolo)}</button>`).join('');
+    const tc = document.getElementById('bb-toc');
+    if (tc._h !== toc) { tc.innerHTML = toc; tc._h = toc; }
+    let h = '';
+    if (bbVoce) {
+      const par = bbVoce.testo.split('\n').map(p => `<p>${esc(p)}</p>`).join('');
+      const oggi = world.lettura && world.lettura.day === dayCount && world.lettura.id === bbVoce.id;
+      h = `<h4>${esc(bbVoce.titolo)}</h4><div class="fonte">${esc(bbVoce.fonte)}</div>${par}
+        <div class="tema">Tema: ${esc(desKindName(bbVoce.tema))}${oggi ? ' — <b>è la lettura di oggi</b>, quella che il parroco ha letto alla messa e che molti paesani citano per strada.' : '.'}</div>`;
+    }
+    const tx = document.getElementById('bb-text');
+    if (tx._h !== h) { tx.innerHTML = h; tx._h = h; }
+  }
+  function openBibbia(id) {
+    const v = id ? bibbiaVoce(id) : (world.lettura && world.lettura.day === dayCount ? bibbiaVoce(world.lettura.id) : null);
+    if (v) { bbLibro = v.libro; bbVoce = v; }
+    else if (!bbVoce) { bbLibro = 'vangeli'; bbVoce = null; }
+    bbOpen = true; bbEl.classList.add('visible'); keysDown.clear();
+    renderBibbia();
+  }
+  function closeBibbia() { bbOpen = false; bbEl.classList.remove('visible'); }
+  document.getElementById('btn-bibbia').addEventListener('click', () => openBibbia());
+  document.getElementById('bb-close').addEventListener('click', closeBibbia);
+  document.getElementById('bb-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-bbl]');
+    if (!b) return;
+    bbLibro = b.dataset.bbl; bbVoce = null; renderBibbia();
+  });
+  document.getElementById('bb-toc').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-bbv]');
+    if (!b) return;
+    bbVoce = bibbiaVoce(b.dataset.bbv); renderBibbia();
+  });
+  bbEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeBibbia(); e.stopPropagation(); });
+  bbEl.addEventListener('keyup', (e) => e.stopPropagation());
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bbOpen) closeBibbia(); });
 
   // ======================================================================
   //  Ciclo principale
@@ -5994,7 +6404,7 @@
           v.visible = false;
           continue;
         }
-        if (festaActive && (i % 2 === 0)) {
+        if (festaInCorso() && (i % 2 === 0)) {
           const ang = i * 0.85 + Math.sin(simClock * 1.5 + i) * 0.15;
           v.x = 0.4 + Math.cos(ang) * 2.1;
           v.y = 3.6;
@@ -6098,7 +6508,7 @@
       gl.polygonOffset(2.0, 4.0);
       gl.useProgram(SHADOW.p);
       gl.uniformMatrix4fv(SHADOW.u.uLightVP, false, lightVP);
-      gl.uniform1f(SHADOW.u.uFesta, festaActive ? 1.0 : 0.0);
+      gl.uniform1f(SHADOW.u.uFesta, festaInCorso() ? 1.0 : 0.0);
       gl.bindVertexArray(vao);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, totalInstances);
       gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -6119,7 +6529,7 @@
     gl.uniform1f(U.uDaylight, daylight);
     gl.uniform1f(U.uRainAmount, smoothWeather.rain);
     gl.uniform1f(U.uCloudCover, smoothWeather.cloud);
-    gl.uniform1f(U.uFesta, festaActive ? 1.0 : 0.0);
+    gl.uniform1f(U.uFesta, festaInCorso() ? 1.0 : 0.0);
     gl.uniform1f(U.uLightning, lightning);
     gl.uniform1f(U.uShadowOn, shadowsOn ? 1.0 : 0.0);
     gl.uniform1f(U.uMoon, moon);
@@ -7323,9 +7733,20 @@
       }
       return;
     }
-    // 7. Chiacchiere del giorno
+    // 7. Chiacchiere del giorno, con la Bibbia in volgare citata per strada
     const opts = [];
-    if (festaActive) opts.push(['«Che festa stamattina in piazza! Il vino novo mette allegria anche ai vecchi.»', '«Godiamocela finché dura: domani si torna nei campi.»']);
+    const LET = world.lettura;
+    if (LET && LET.day === dayCount && rng() < 0.55) {
+      const bv = bibbiaVoce(LET.id);
+      if (bv) {
+        addVoice(a, b, `«Avete sentito ${priestName()} stamattina? Ha letto «${bv.titolo}»: “${primaFrase(bv.testo)}”»`, 'bibbia');
+        addVoice(b, a, `«Parola del Libro è, e vale più di cento chiacchiere: chi ascolta e non mette in pratica fabbrica sulla sabbia. Si preghi per ${desKindName(bv.tema)}, ma si lavori anche.»`, 'bibbia');
+        return;
+      }
+    }
+    opts.push(['«Dice il Libro: “Amerai il prossimo tuo come te stesso”. Basterebbe quello a tenere pace nel borgo.»', '«E “non dire il falso contro il tuo prossimo”: certe voci in piazza farebbero meglio a tacere.»']);
+    opts.push(['«Al Salmo: “Il Signore è il mio pastore, nulla mi manca”. Mi basta quello per stare tranquillo.»', '«E “chi semina nelle lacrime mieterà nella gioia”: quest’anno i campi lo diranno.»']);
+    if (festaInCorso()) opts.push(['«Che festa stamattina in piazza! Il vino novo mette allegria anche ai vecchi.»', '«Godiamocela finché dura: domani si torna nei campi.»']);
     if (currentWeatherIdx >= 2) opts.push(['«Nuvoloni neri sopra i colli: meglio mettersi al riparo.»', '«Almeno i campi bevono: dopo tanta siccità ci voleva.»']);
     if (seasonW.inverno > 0.5) opts.push(['«Che freddo! Il focolare è la cosa più cara del mondo.»', '«E il bosco si fa sentire: la legna di quest’anno è quasi finita.»']);
     if (has('roggia')) opts.push(['«Guarda la roggia che porta l’acqua ai campi: sembra un miracolo fatto con le mani.»', '«Miracolo no: l’hanno scavata i nostri vecchi e noi la teniamo pulita.»']);
@@ -7531,30 +7952,28 @@
     if (tb._h !== sh) { tb.innerHTML = sh; tb._h = sh; }
   }
 
-  // ----- Osservatorio, pagina «Desideri»: preghiere del borgo e grazie -----
+  // ----- Osservatorio, pagina «Desideri»: preghiere del borgo, provvista e Bibbia -----
   function buildDesideri() {
-    secDesideri.innerHTML = `<p class="intro">I paesani vanno in chiesa alla messa del mattino (ore 9) e ogni giorno rivolgono a Dio una preghiera per ciò che più pesa al borgo: acqua, cibo, salute, riparo, sicurezza. Qui si leggono i <b>desideri del giorno</b>: quanti fedeli pregano ciascuno, con che fervore e che quota delle preghiere. Quando un desiderio raccoglie almeno il <b>${DES_QUORUM}%</b> delle preghiere, con almeno <b>${DES_MIN_FEDELI} fedeli</b> e fervore medio di almeno <b>${DES_FERVORE}%</b>, chi osserva il borgo può <b>concedere una grazia</b> — una al giorno. Le grazie sono interventi di chi guarda il borgo: restano in cronaca e fuori dalle statistiche naturali delle preghiere.</p>
+    secDesideri.innerHTML = `<p class="intro">I paesani vanno in chiesa alla messa del mattino (ore 9) e ogni giorno rivolgono a Dio una preghiera per ciò che più pesa al borgo: acqua, cibo, salute, riparo, sicurezza, giustizia, festa, lavoro. Qui si leggono i <b>desideri del giorno</b>: quanti fedeli pregano ciascuno, con che fervore e che quota delle preghiere. Quando un desiderio raccoglie almeno il <b>${DES_QUORUM}%</b> delle preghiere, con almeno <b>${DES_MIN_FEDELI} fedeli</b> e fervore medio di almeno <b>${DES_FERVORE}%</b>, <b>e il borgo fa la sua parte</b> (opere, manutenzione, cassa, paci), la <b>provvista</b> arriva da sé, una sola volta al giorno: non c’è nessun bottone da premere. Ogni provvista porta però anche il suo <b>rovescio</b>. La provvista entra in cronaca come fatto ordinario del borgo e resta fuori dalle statistiche naturali delle preghiere.</p>
+      <p class="intro" id="ds-lettura"></p>
       <div class="tiles dense">
         <div class="tile"><b data-k="messa">–</b><span>fedeli alla messa di oggi</span></div>
         <div class="tile"><b data-k="preghiere">–</b><span>preghiere raccolte oggi</span></div>
         <div class="tile"><b data-k="unita">–</b><span>unità del coro (quota del desiderio più sentito)</span></div>
         <div class="tile"><b data-k="fervore">–</b><span>fervore medio dei fedeli</span></div>
-        <div class="tile"><b data-k="grazie">–</b><span>grazie concesse dall’inizio</span></div>
-        <div class="tile"><b data-k="stato">–</b><span>grazia di oggi</span></div>
+        <div class="tile"><b data-k="provviste">–</b><span>provviste arrivate da sé</span></div>
+        <div class="tile"><b data-k="stato">–</b><span>provvista di oggi</span></div>
       </div>
       <h5 class="sech">Desideri del borgo — oggi</h5>
       <div id="ds-list" class="des-list"></div>
-      <h5 class="sech">Grazie concesse</h5>
+      <h5 class="sech">Provviste e rovesci</h5>
       <div id="ds-grazie" class="voci-feed" style="margin-bottom:14px"></div>
       <h5 class="sech">Preghiere e risposte: cosa dicono i numeri</h5>
       <div class="vcard" id="ds-onesta"></div>`;
     built.desideri = true;
     secDesideri.addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-grazia]');
-      if (!b || b.disabled) return;
-      const res = concediGrazia(b.dataset.grazia);
-      if (!res.ok) showToast('GRAZIA NON CONCESSA', res.why);
-      renderDesideri();
+      const b = e.target.closest('button[data-bb]');
+      if (b) openBibbia(b.dataset.bb || null);
     });
   }
   function renderDesideri() {
@@ -7563,55 +7982,62 @@
     const st = world.prayStats;
     const tv = {
       messa: String(world.massLast || 0), preghiere: String(D.total), unita: `${D.unita}%`, fervore: `${D.fervore}%`,
-      grazie: String((world.grazie || []).length),
-      stato: D.cooldown ? 'già concessa oggi' : (D.pronto ? 'pronta' : (D.top ? 'in ascolto' : 'silenzio')),
+      provviste: String((world.grazie || []).length),
+      stato: D.cooldown ? 'già arrivata oggi' : (D.pronto ? 'pronta: arriva da sé' : (D.unito ? 'il borgo deve fare la sua parte' : (D.top ? 'in ascolto' : 'silenzio'))),
     };
     secDesideri.querySelectorAll('[data-k]').forEach(el => { el.textContent = tv[el.dataset.k]; });
+    // lettura del giorno in canonica
+    const lel = document.getElementById('ds-lettura');
+    const L = world.lettura;
+    const lh0 = L
+      ? `Lettura del giorno in canonica: <b>${esc(L.titolo)}</b> (${esc(L.fonte)}), sul tema ${esc(desKindName(L.tema))} — quella che il parroco legge alla messa e che i paesani citano per strada. <button class="bb-open" data-bb="${esc(L.id)}">📖 Leggi la Bibbia</button>`
+      : `La lettura del giorno arriva con la messa del mattino. <button class="bb-open" data-bb="">📖 Apri la Bibbia</button>`;
+    if (lel._h !== lh0) { lel.innerHTML = lh0; lel._h = lh0; }
     // desideri del giorno
     const list = document.getElementById('ds-list');
     const ultima = (world.grazie || []).slice(-1)[0];
     const gratOggi = D.cooldown && ultima && ultima.day === dayCount
-      ? `<div class="des ready"><div class="dh"><span>${ultima.icon || desIcon(ultima.need)}</span> <b>${esc(ultima.label)}</b> <span class="pill ok">esaudito oggi</span><span class="dq">${ultima.quota}%</span></div><div class="ds">${esc(ultima.testo)} — pregato da ${ultima.n} fedeli · fede media ${ultima.fede}%</div></div>` : '';
+      ? `<div class="des ready"><div class="dh"><span>${ultima.icon || desIcon(ultima.need)}</span> <b>${esc(ultima.label)}</b> <span class="pill ok">provvista arrivata oggi</span><span class="dq">${ultima.quota}%</span></div><div class="ds">${esc(ultima.testo)} — pregato da ${ultima.n} fedeli · fede media ${ultima.fede}%</div>${ultima.contra ? `<div class="contra">Rovescio: ${esc(ultima.contra)}</div>` : ''}</div>` : '';
     const itemHtml = D.items.map(it => {
       const isTop = it.need === D.top, pronto = D.pronto === it.need;
-      const label = desLabel(it.need), eff = desEffect(it.need);
+      const label = desLabel(it.need), eff = desEffect(it.need), sf = desSforzo(it.need);
       let why = '';
-      if (!pronto) {
-        if (D.cooldown) why = 'Una grazia è già stata concessa oggi: domani il borgo tornerà a pregare.';
-        else if (it.quota < DES_QUORUM) why = `Serve almeno il ${DES_QUORUM}% delle preghiere (manca ${DES_QUORUM - it.quota}%).`;
+      if (!D.cooldown) {
+        if (it.quota < DES_QUORUM) why = `Serve almeno il ${DES_QUORUM}% delle preghiere (manca ${DES_QUORUM - it.quota}%).`;
         else if (it.n < DES_MIN_FEDELI) why = `Servono almeno ${DES_MIN_FEDELI} fedeli (oggi ${it.n}).`;
         else if (it.fede < DES_FERVORE) why = `Fervore troppo tiepido: ${it.fede}% (serve almeno ${DES_FERVORE}%).`;
-        else why = 'Un altro desiderio raccoglie più preghiere.';
+        else if (!isTop) why = 'Un altro desiderio raccoglie più preghiere.';
       }
-      const pill = pronto ? '<span class="pill ok">desiderio del borgo · può essere esaudito</span>'
+      const pill = pronto ? '<span class="pill ok">desiderio del borgo · la provvista arriva da sé</span>'
         : isTop ? '<span class="pill warn">desiderio più sentito</span>' : '';
       return `<div class="des ${isTop ? 'top' : ''} ${pronto ? 'ready' : ''}">
         <div class="dh"><span>${desIcon(it.need)}</span> <b>${esc(label)}</b> ${pill}<span class="dq">${it.quota}%</span></div>
-        <div class="ds">${esc(DES_DESC[it.need] || '')} — ${it.n} fedeli · fede media ${it.fede}% · se esaudito: ${esc(eff.breve)}</div>
+        <div class="ds">${esc(DES_DESC[it.need] || '')} — ${it.n} fedeli · fede media ${it.fede}% · se la provvista arriva: ${esc(eff.breve)}</div>
+        ${eff.contraBreve ? `<div class="contra">Controindicazione: ${esc(eff.contraBreve)}</div>` : ''}
         <div class="dbar"><i style="width:${Math.max(2, it.quota)}%"></i></div>
-        <div class="df">${why ? `<span class="why">${esc(why)}</span>` : ''}
-          <button class="btn-grazia" data-grazia="${it.need}" ${pronto ? '' : 'disabled'} title="${pronto ? 'Concedi questa grazia al borgo' : 'Il borgo non prega ancora unito per questo desiderio'}">✨ Concedi grazia</button>
-        </div></div>`;
+        <div class="df">${D.cooldown ? '<span class="why">Oggi la provvista è già arrivata: domani il borgo torna a pregare e a lavorare.</span>' : (why ? `<span class="why">${esc(why)}</span>` : '')}</div>
+        <div class="sforzo ${sf.ok ? 'ok' : 'manca'}">La parte del borgo: ${sf.ok ? '✓' : '✗'} ${esc(sf.why)}</div>
+      </div>`;
     }).join('');
     let lh = gratOggi + itemHtml;
     if (!D.items.length && !gratOggi) lh = '<p class="muted">Oggi nessuno ha ancora pregato: la chiesa si riempie alla messa delle ore 9, quando i fedeli si raccolgono in preghiera.</p>';
-    else if (D.cooldown && !D.items.length) lh += '<p class="muted">Le preghiere di oggi sono state esaudite: il borgo tornerà a pregare domani.</p>';
+    else if (D.cooldown && !D.items.length) lh += '<p class="muted">Le preghiere di oggi sono andate a buon fine con la provvista: il borgo tornerà a pregare domani.</p>';
     if (list._h !== lh) { list.innerHTML = lh; list._h = lh; }
-    // grazie concesse
+    // provviste e rovesci
     const gl = document.getElementById('ds-grazie');
     const gr = (world.grazie || []).slice(-12).reverse();
-    const gh = gr.length ? gr.map(g => `<div class="voce"><div class="vh">${g.icon || desIcon(g.need)} ${esc(g.label)}<span>${dataCronaca(g.day).replace('Adì ', '')} · ${g.n} fedeli · ${g.quota}% · fede ${g.fede}%</span></div>${esc(g.testo)}</div>`).join('')
-      : '<p class="muted">Nessuna grazia concessa finora: il borgo prega e aspetta.</p>';
+    const gh = gr.length ? gr.map(g => `<div class="voce"><div class="vh">${g.icon || desIcon(g.need)} ${esc(g.label)}<span>${dataCronaca(g.day).replace('Adì ', '')} · ${g.n} fedeli · ${g.quota}% · fede ${g.fede}%</span></div>${esc(g.testo)}${g.contra ? `<div class="contra" style="color:#f2a49b;font-style:italic;font-size:12px;margin-top:3px">Rovescio: ${esc(g.contra)}</div>` : ''}</div>`).join('')
+      : '<p class="muted">Nessuna provvista arrivata finora: il borgo prega, lavora e aspetta.</p>';
     if (gl._h !== gh) { gl.innerHTML = gh; gl._h = gh; }
     // onestà dei numeri
     const on = document.getElementById('ds-onesta');
     const rate = st.prayed ? Math.round(st.answered / st.prayed * 100) : null;
     const ctrl = st.ctrl ? Math.round(st.ctrlOk / st.ctrl * 100) : null;
-    const oh = `<div class="sub" style="margin-bottom:4px">Senza grazie, le preghiere non cambiano da sole i bisogni: gli esiti dipendono da tempo, lavoro e caso.</div>
+    const oh = `<div class="sub" style="margin-bottom:4px">Senza la provvista, le preghiere non cambiano da sole i bisogni: gli esiti dipendono da tempo, lavoro e caso.</div>
       <div style="font-size:12.5px;color:#d6d3ca;line-height:1.6">
       ${st.prayed ? `Preghiere naturali arrivate a scadenza: <b>${st.prayed}</b>; un mese dopo il bisogno era calato nel <b>${rate}%</b> dei casi. Negli stessi periodi i bisogni alti, a prescindere dalle preghiere, sono calati nel <b>${ctrl ?? '—'}%</b> dei casi.` : 'Ancora nessuna preghiera naturale arrivata a scadenza (si controlla due giorni dopo).'}
       ${world.prayers.length ? ` In attesa: ${world.prayers.length}.` : ''}<br>
-      Grazie concesse: <b>${(world.grazie || []).length}</b>; preghiere esaudite per grazia: <b>${st.granted || 0}</b>, contate a parte e <b>non</b> incluse nelle statistiche naturali qui sopra.</div>`;
+      Provviste arrivate da sé: <b>${(world.grazie || []).length}</b>; preghiere andate a buon fine con la provvista: <b>${st.granted || 0}</b>, contate a parte e <b>non</b> incluse nelle statistiche naturali qui sopra. Ogni provvista ha il suo rovescio, segnato in cronaca.</div>`;
     if (on._h !== oh) { on.innerHTML = oh; on._h = oh; }
   }
 
@@ -7633,7 +8059,7 @@
 
   // Strumenti per osservare la simulazione dalla console del browser
   if (location.hash === '#osservatorio') openObs();
-  window.HYDROGEN = { ev: { brawl, banish, startComet, startCityPlague, startPlague, famine, flood, maizeArrives }, world, need, villagers, people, BUILDINGS, openObs, clock: () => ({ day: dayCount, hour: currentHour, weather: currentWeatherIdx }), desideri: { aggiorna: aggiornaDesideri, concedi: concediGrazia, daily: faithDaily, label: desLabel, soglie: { quorum: DES_QUORUM, fedeli: DES_MIN_FEDELI, fervore: DES_FERVORE } }, manut: { costo: manutCosto, eff: manutEff, media: manutMedia, voci: MANUT_VOCI, ricette: RICETTE, scoperte: SCOPERTE, rondaPos, bottegaDaily, bottegaSpot: BOTTEGA_SPOT, hasScoperta }, carte: { proponi: proponiCarta }, houses: HOUSES, places: PLACES, project: projectToScreen, cam, clickAt: (x, y) => { handleCanvasClick(x, y); return selectedPlace ? (selectedPlace.type + ':' + (selectedPlace.ref.id ?? selectedPlace.ref)) : selectedVillager ? 'persona:' + selectedVillager.name : selectedBuilding ? 'opera:' + selectedBuilding : 'nulla'; }, view: (x, z, zoom) => { cam.fly = null; cam.panX = x; cam.panZ = z; cam.zoom = zoom; updateCameraMatrices(); }, setSpeed: (s) => { timeSpeed = s; btnSpeed.textContent = `Velocità: ${s}×`; }, tick: (n = 1, dt = 0.1) => { for (let i = 0; i < n; i++) renderFrame(performance.now() * 0.001, dt); return simClock; } };
+  window.HYDROGEN = { ev: { brawl, banish, startComet, startCityPlague, startPlague, famine, flood, maizeArrives }, world, need, villagers, people, BUILDINGS, openObs, clock: () => ({ day: dayCount, hour: currentHour, weather: currentWeatherIdx }), desideri: { aggiorna: aggiornaDesideri, provvidenza, sforzo: desSforzo, bisogno: desBisogno, daily: faithDaily, label: desLabel, soglie: { quorum: DES_QUORUM, fedeli: DES_MIN_FEDELI, fervore: DES_FERVORE } }, bibbia: { voci: BIBBIA_VOCI, libri: BIBBIA_LIBRI, leggi: bibbiaVoce, open: openBibbia, close: closeBibbia, today: () => world.lettura, primaFrase }, manut: { costo: manutCosto, eff: manutEff, media: manutMedia, voci: MANUT_VOCI, ricette: RICETTE, scoperte: SCOPERTE, rondaPos, bottegaDaily, bottegaSpot: BOTTEGA_SPOT, hasScoperta }, carte: { proponi: proponiCarta }, houses: HOUSES, places: PLACES, project: projectToScreen, cam, clickAt: (x, y) => { handleCanvasClick(x, y); return selectedPlace ? (selectedPlace.type + ':' + (selectedPlace.ref.id ?? selectedPlace.ref)) : selectedVillager ? 'persona:' + selectedVillager.name : selectedBuilding ? 'opera:' + selectedBuilding : 'nulla'; }, view: (x, z, zoom) => { cam.fly = null; cam.panX = x; cam.panZ = z; cam.zoom = zoom; updateCameraMatrices(); }, setSpeed: (s) => { timeSpeed = s; btnSpeed.textContent = `Velocità: ${s}×`; }, tick: (n = 1, dt = 0.1) => { for (let i = 0; i < n; i++) renderFrame(performance.now() * 0.001, dt); return simClock; } };
 
   let lastTime = performance.now();
   function loop(now) {
