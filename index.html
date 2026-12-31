@@ -1898,7 +1898,7 @@
     marigoProgram: null, marigoStart: null, marigoEval: null, votoRecente: null,
     indice: null, traiettLivello: null,
     // manutenzione e ordine pubblico, oggetti fabbricati e scoperte inattese
-    manut: null, oggetti: {}, scoperte: [], creazioni: [],
+    manut: null, oggetti: {}, scoperte: [], creazioni: [], bottega: null, bottegaProg: null,
   };
   const has = (id) => !!world.built[id];
 
@@ -3716,16 +3716,28 @@
   ];
   // Cose che i paesani sanno fabbricare con la legna del bosco e pochi ducati
   const RICETTE = [
-    { id: 'secchio', nome: 'Secchio di doghe', art: 'un secchio di doghe', icon: '🪣', legna: 0.4, ducati: 0.15, max: 3, aiuta: 'acqua', sconto: 0.05, verbo: 'intagliò',
-      desc: 'per attingere dal pozzo e portare l’acqua alla cisterna' },
-    { id: 'pala', nome: 'Pala e zappa', art: 'una pala e una zappa', icon: '⛏', legna: 0.4, ducati: 0.20, max: 3, aiuta: 'fogne', sconto: 0.05, verbo: 'forgiò',
-      desc: 'per pulire il selciato, le pilelle e il letame' },
-    { id: 'carriola', nome: 'Carriola da cantiere', art: 'una carriola da cantiere', icon: '🛒', legna: 0.6, ducati: 0.30, max: 2, aiuta: 'strade', sconto: 0.07, verbo: 'costruì',
-      desc: 'per riparare le strade e portare pietre e calce' },
-    { id: 'lanterna', nome: 'Lanterna da ronda', art: 'una lanterna da ronda', icon: '🏮', legna: 0.3, ducati: 0.35, max: 3, aiuta: 'guardia', sconto: 0.05, verbo: 'forgiò',
-      desc: 'per la guardia che fa la ronda anche di notte' },
+    { id: 'secchio', nome: 'Secchio di doghe', art: 'un secchio di doghe', icon: '🪣', legna: 0.4, ducati: 0.15, max: 3, aiuta: 'acqua', sconto: 0.05, verbo: 'intagliò', prog: ['acqua'],
+      mestieri: /Bottaro|Falegname|Cestaio/i, desc: 'per attingere dal pozzo e portare l’acqua alla cisterna' },
+    { id: 'pala', nome: 'Pala e zappa', art: 'una pala e una zappa', icon: '⛏', legna: 0.4, ducati: 0.20, max: 3, aiuta: 'fogne', sconto: 0.05, verbo: 'forgiò', prog: ['salute'],
+      mestieri: /Fabbro|Muratore|Bottaro/i, desc: 'per pulire il selciato, le pilelle e il letame' },
+    { id: 'carriola', nome: 'Carriola da cantiere', art: 'una carriola da cantiere', icon: '🛒', legna: 0.6, ducati: 0.30, max: 2, aiuta: 'strade', sconto: 0.07, verbo: 'costruì', prog: ['riparo', 'case'],
+      mestieri: /Falegname|Muratore|Carrettiere/i, desc: 'per riparare le strade e portare pietre e calce' },
+    { id: 'lanterna', nome: 'Lanterna da ronda', art: 'una lanterna da ronda', icon: '🏮', legna: 0.3, ducati: 0.35, max: 3, aiuta: 'guardia', sconto: 0.05, verbo: 'forgiò', prog: ['sicurezza'],
+      mestieri: /Fabbro|Lattaio/i, desc: 'per la guardia che fa la ronda anche di notte' },
+    { id: 'cesto', nome: 'Cesto di vimini', art: 'un cesto di vimini', icon: '🧺', legna: 0.3, ducati: 0.10, max: 4, aiuta: 'fogne', sconto: 0.04, verbo: 'intrecciò', prog: ['salute'],
+      mestieri: /Cestaio|Bottaro|Falegname/i, desc: 'per portare il letame e la cenere fuori dal paese' },
+    { id: 'botte', nome: 'Botte di doghe', art: 'una botte di doghe', icon: '🛢', legna: 0.7, ducati: 0.25, max: 4, aiuta: 'acqua', sconto: 0.05, verbo: 'assemblò', prog: ['acqua'],
+      mestieri: /Bottaro|Falegname/i, desc: 'per tenere l’acqua e il vino al riparo dal sole' },
+    { id: 'tegole', nome: 'Coppi e tegole di riserva', art: 'un mucchio di coppi', icon: '🧱', legna: 0.8, ducati: 0.25, max: 4, aiuta: 'strade', sconto: 0.04, verbo: 'preparò', prog: ['riparo', 'case'],
+      mestieri: /Muratore|Fornaia|Tagliapietre/i, desc: 'per rifare i tetti delle case e le coperture delle porte' },
+    { id: 'aratro', nome: 'Aratro col vomere', art: 'un aratro col vomere di ferro', icon: '🌾', legna: 0.9, ducati: 0.35, max: 2, aiuta: null, sconto: 0, verbo: 'costruì', prog: ['cibo'],
+      mestieri: /Fabbro|Falegname|Carrettiere/i, desc: 'per arare più a fondo i campi del comune: il grano rende di più' },
+    { id: 'campanella', nome: 'Campanella della porta', art: 'una campanella di bronzo', icon: '🔔', legna: 0.2, ducati: 0.40, max: 2, aiuta: 'guardia', sconto: 0.04, verbo: 'forgiò', prog: ['sicurezza'],
+      mestieri: /Fabbro|Lattaio/i, desc: 'per dare l’allarme alla porta quando la ronda avvista qualcuno' },
+    { id: 'vigna', nome: 'Attrezzi da vigna', art: 'una zappa e una roncola per la vigna', icon: '🍇', legna: 0.4, ducati: 0.20, max: 3, aiuta: null, sconto: 0, verbo: 'forgiò', prog: ['cibo'],
+      mestieri: /Fabbro|Falegname|Bottaro/i, desc: 'per potare le viti e raccogliere l’uva più in fretta' },
   ];
-  // Scoperte inattese: nascono provando e riprovando in bottega
+  // Scoperte inattese: nascono provando e riprovando in bottega; alcune si aprono a catena
   const SCOPERTE = [
     { id: 'ruota_dentata', nome: 'Ruota dentata', icon: '⚙', da: 'carriola', quantita: 1, soglia: 3,
       testo: 'una ruota dentata che moltiplica la forza dell’acqua: il mulino macina di più e la cassa del comune ne guadagna' },
@@ -3735,7 +3747,16 @@
       testo: 'cenere del focolare e grasso animale: lava via lo sporco e tiene lontane le febbri' },
     { id: 'lume_vetro', nome: 'Lume di vetro per la ronda', icon: '🏮', da: 'lanterna', quantita: 2, soglia: 7,
       testo: 'un vetro sottile davanti alla fiamma: la guardia vede lontano anche nelle notti senza luna' },
+    { id: 'maglio_idraulico', nome: 'Maglio idraulico', icon: '⚒', da: 'carriola', quantita: 2, soglia: 12, req: ['ruota_dentata'], reqOpera: ['mulino'],
+      testo: 'l’acqua che fa girare la ruota dentata muove anche un maglio: il fabbro batte il ferro da solo e i cantieri vanno più spediti' },
+    { id: 'fontana_pubblica', nome: 'Fontana pubblica', icon: '⛲', da: 'botte', quantita: 2, soglia: 15, req: ['acquedotto_legno'], reqOpera: ['cisterna'],
+      testo: 'l’acquedotto di legno e le botti portano l’acqua fino in piazza: una fontana pubblica dove tutti attingono senza fare la fila al pozzo' },
+    { id: 'vetro_finestre', nome: 'Vetro da finestra', icon: '🪟', da: 'tegole', quantita: 2, soglia: 17, req: ['lume_vetro', 'sapone'], reqOpera: [],
+      testo: 'il vetro sottile del lume, soffiato più grande, chiude le finestre alle intemperie: meno freddo d’inverno e meno febbri' },
   ];
+  // Dove lavorano i mastri: il banco della bottega sotto la piazza, vicino ai banchi del mercato
+  const BOTTEGA_SPOT = { x: -4.15, y: 3.6, z: 2.05, crafterZ: 1.42 };
+  const ricettaById = (id) => RICETTE.find(r => r.id === id) || null;
   function nuovoManut() {
     const v = {};
     for (const id of ['acqua', 'fogne', 'strade', 'guardia']) v[id] = { eff: 1, arretrato: 0, pagato: 0, allarme: false };
@@ -3753,7 +3774,10 @@
   }
   function manutCosto(v) {
     let c = (v.base + (v.extra ? v.extra() : 0)) * (1 - manutSconto(v.id));
-    if (v.id === 'acqua' && hasScoperta('acquedotto_legno')) c *= 0.9;
+    if (v.id === 'acqua') {
+      if (hasScoperta('acquedotto_legno')) c *= 0.9;
+      if (hasScoperta('fontana_pubblica')) c *= 0.85;
+    }
     return Math.round(c * 1000) / 1000;
   }
   function manutEff(vid) {
@@ -3812,6 +3836,10 @@
     else if (eg >= 0.85) need.sicurezza = Math.max(0, need.sicurezza - 0.1);
     if (hasScoperta('acquedotto_legno')) need.acqua = Math.max(0, need.acqua - 0.2);
     if (hasScoperta('sapone')) need.salute = Math.max(0, need.salute - 0.2);
+    if (hasScoperta('fontana_pubblica')) need.acqua = Math.max(0, need.acqua - 0.3);
+    if (hasScoperta('vetro_finestre')) { need.salute = Math.max(0, need.salute - 0.15); need.riparo = Math.max(0, need.riparo - 0.1); }
+    if (world.oggetti.aratro) need.cibo = Math.max(0, need.cibo - 0.15 * world.oggetti.aratro);
+    if (world.oggetti.vigna && seasonW.autunno > 0.5) need.cibo = Math.max(0, need.cibo - 0.1 * world.oggetti.vigna);
     // Allarmi e ritorno alla normalità
     for (const v of MANUT_VOCI) {
       const s = M.voci[v.id];
@@ -3836,13 +3864,26 @@
     if (dayCount < 2 || rng() > 0.55) return;
     const cand = RICETTE.filter(r => (world.oggetti[r.id] || 0) < r.max && world.legna >= r.legna && world.cassa >= r.ducati + 0.5);
     if (!cand.length) return;
-    cand.sort((a, b) => (world.oggetti[a.id] || 0) / a.max - (world.oggetti[b.id] || 0) / b.max);
+    // il programma del sindaco orienta la bottega: le ricette legate al suo bisogno hanno la precedenza
+    const progKey = world.marigoProgram;
+    const pref = (r) => (progKey && r.prog && r.prog.includes(progKey)) ? 0.5 : 0;
+    cand.sort((a, b) => ((world.oggetti[a.id] || 0) / a.max - pref(a)) - ((world.oggetti[b.id] || 0) / b.max - pref(b)));
     const r = cand[0];
     const artigiani = villagers.filter(v => v.age >= 16 && v.age <= 68 && /Fabbro|Falegname|Muratore|Tagliapietre|Bottaro|Carrettiere|Cestaio|Calzolaio|Lattaio|Fornaia|Mugnaio/i.test(v.role || ''));
+    let pool = artigiani;
+    if (r.mestieri) {
+      const adatti = artigiani.filter(v => r.mestieri.test(v.role || ''));
+      if (adatti.length) pool = adatti;
+    }
+    if (pool.length) {
+      // meglio chi non è già impegnato al cantiere o nel bosco: così il mastro si vede al banco
+      const liberi = pool.filter(v => v.task !== 'worker' && v.task !== 'capo' && v.task !== 'bosco');
+      if (liberi.length) pool = liberi;
+    }
     let chi = null;
-    if (artigiani.length) {
-      artigiani.sort((a, b) => ((b.traits ? b.traits.curio : 0.5) + (b.rep ?? 0.5)) - ((a.traits ? a.traits.curio : 0.5) + (a.rep ?? 0.5)));
-      chi = artigiani[0];
+    if (pool.length) {
+      const punteggio = (v) => (v.traits ? v.traits.curio : 0.5) + (v.rep ?? 0.5) + rng() * 0.3;
+      chi = pool.slice().sort((a, b) => punteggio(b) - punteggio(a))[0];
     } else {
       const ads = villagers.filter(v => v.age >= 16 && v.age <= 65 && v.kind !== 'priest');
       if (!ads.length) return;
@@ -3851,27 +3892,43 @@
     world.legna -= r.legna; world.cassa -= r.ducati;
     world.oggetti[r.id] = (world.oggetti[r.id] || 0) + 1;
     const nomeChi = `${chi.name} ${chi.cognome || ''}`.trim();
-    const testo = `${nomeChi} ${r.verbo} ${r.art} ${r.desc}.`;
+    const testo = `${nomeChi} ${r.verbo} ${r.art} al banco della bottega, ${r.desc}.`;
     const primo = world.oggetti[r.id] === 1;
+    // la bottega resta aperta in Piazza Grande: domani mattina il mastro lavora al banco
+    world.bottega = { chi: chi.id, nome: nomeChi, id: r.id, icon: r.icon, ricetta: r.nome, art: r.art, desc: r.desc,
+      x: BOTTEGA_SPOT.x, y: BOTTEGA_SPOT.y, z: BOTTEGA_SPOT.z, d: dayCount, attivo: false };
     const rec = { d: dayCount, chi: chi.id, nome: nomeChi, id: r.id, icon: r.icon, esito: 'creato', testo };
     world.creazioni.push(rec);
     chi.rep = clamp((chi.rep ?? 0.5) + (primo ? 0.03 : 0.015), 0, 1);
     chi.lastThought = `In bottega ho fatto ${r.art}: ${r.desc}.`;
     if (primo) { chronicle(testo); pushBrainLog(`🔨 <b>${chi.name}</b> ha creato ${r.art}`, 'build'); }
     else logEvent('creazione', testo);
-    // Scoperta inattesa: provando e riprovando nasce qualcosa di nuovo
+    // il sindaco spinge la bottega sul proprio programma: la prima volta lo si racconta in cronaca
+    if (progKey && r.prog && r.prog.includes(progKey) && world.bottegaProg !== `${world.marigoYear}:${progKey}`) {
+      world.bottegaProg = `${world.marigoYear}:${progKey}`;
+      const pr = (typeof PROGRAMMI !== 'undefined' ? PROGRAMMI[progKey] : null) || { nome: progKey };
+      const M = people.get(world.marigoId);
+      const dn = M && M.alive ? ` ${M.name} ${M.cognome || ''}`.trim() : '';
+      const tp = `Il sindaco${dn}, per il programma «${pr.nome}», chiese alla bottega ciò che serve al borgo: ${nomeChi} ${r.verbo} ${r.art}, ${r.desc}.`;
+      chronicle(tp);
+      pushBrainLog(`🎖 <b>Programma del sindaco</b> «${pr.nome}»: la bottega fa ${r.art}`, 'build');
+    }
+    // Scoperta inattesa: provando e riprovando nasce qualcosa di nuovo; alcune scoperte si aprono a catena
     const nTot = totaleOggetti();
-    const elig = SCOPERTE.filter(s => !hasScoperta(s.id) && nTot >= s.soglia && (world.oggetti[s.da] || 0) >= s.quantita);
+    const elig = SCOPERTE.filter(s => !hasScoperta(s.id) && nTot >= s.soglia && (world.oggetti[s.da] || 0) >= s.quantita
+      && (!s.req || s.req.every(hasScoperta)) && (!s.reqOpera || s.reqOpera.every(id => has(id))));
     if (elig.length && rng() < Math.min(0.8, 0.25 + 0.07 * nTot + (chi.traits ? chi.traits.curio * 0.1 : 0))) {
       const s = pick(elig);
       world.scoperte.push(s.id);
-      const dtxt = `Mentre lavorava in bottega, ${chi.name} scoprì per prova ${lc(s.nome)}: ${s.testo}.`;
+      const reqNomi = (s.req || []).map(id => lc((SCOPERTE.find(q => q.id === id) || {}).nome || id));
+      const catena = reqNomi.length ? `, partendo da ${reqNomi.join(' e ')}` : '';
+      const dtxt = `Mentre lavorava in bottega, ${chi.name} scoprì per prova ${lc(s.nome)}${catena}: ${s.testo}.`;
       world.creazioni.push({ d: dayCount, chi: chi.id, nome: nomeChi, id: s.id, icon: s.icon, esito: 'scoperta', testo: dtxt });
       chronicle(dtxt);
       pushBrainLog(`✨ <b>Scoperta inattesa</b>: ${s.nome} — ${s.testo}`, 'learned');
       need.sicurezza = Math.max(0, need.sicurezza - 2);
       if (chi.traits) chi.traits.curio = Math.min(1, chi.traits.curio + 0.02);
-      chi.rep = clamp((chi.rep ?? 0.5) + 0.03, 0, 1);
+      chi.rep = clamp((chi.rep ?? 0.5) + (reqNomi.length ? 0.05 : 0.03), 0, 1);
       chi.lastThought = `Provando e riprovando ho scoperto ${lc(s.nome)}!`;
     }
     if (world.creazioni.length > 40) world.creazioni.splice(0, world.creazioni.length - 40);
@@ -3887,7 +3944,8 @@
     M.tentativi = (M.tentativi || 0) + 1;
     const g = villagers.find(v => v.kind === 'guard');
     const eg = manutEff('guardia');
-    const pSventa = g ? clamp(0.38 + 0.52 * eg + (has('lanterne') ? 0.04 : 0) + (hasScoperta('lume_vetro') ? 0.05 : 0), 0, 0.95) : 0.04;
+    const campanelle = Math.min(2, world.oggetti.campanella || 0);
+    const pSventa = g ? clamp(0.38 + 0.52 * eg + (has('lanterne') ? 0.04 : 0) + campanelle * 0.02 + (hasScoperta('lume_vetro') ? 0.05 : 0), 0, 0.95) : 0.04;
     const dove = pick(['al granaio', 'alla cassa del comune', 'al magazzino della legna', 'alle case della Contrada Bassa']);
     if (rng() < pSventa) {
       M.furtiSventati++; M.ultimoSventato = dayCount;
@@ -3927,7 +3985,9 @@
     const workers = villagers.filter(v => v.age >= 16 && v.age < 65 && v.kind !== 'priest' && v.kind !== 'child').length;
     let inc = workers * 0.06 + (has('gualchiera') ? 0.5 : 0) + (has('mulino') ? 0.3 : 0) + (has('granaio') ? 0.2 : 0);
     if (seasonW.autunno > 0.5) inc += has('roggia') ? 1.5 : 0.8;      // vendemmia
+    if (seasonW.autunno > 0.5) inc += (world.oggetti.vigna || 0) * 0.12;   // attrezzi da vigna: si raccoglie più in fretta
     if (hasScoperta('ruota_dentata')) inc += 0.12;                      // il mulino macina di più
+    if (hasScoperta('maglio_idraulico')) inc += 0.15;                   // il maglio batte il ferro da solo
     world.cassa += inc; world.incomeTot += inc;
     const sb = sindacoBonus();
     if (sb > 0) { world.cassa += sb; world.incomeTot += sb; }
@@ -4958,11 +5018,44 @@
       pushDyn(v.x + 0.27, v.y + 0.9 + sw * 0.16, v.z, 0.14, 0.12, 0.03, [0.65, 0.68, 0.72], 0);
     } else if (toolType === 'staff') {
       pushDyn(v.x + 0.17, v.y + 0.55, v.z, 0.035, 1.05, 0.035, LEGNO_COL, 0);
+    } else if (toolType === 'hammer') {
+      const sw = Math.sin(t * 11 + v.x * 2);
+      pushDyn(v.x + 0.14, v.y + 0.60 + sw * 0.13, v.z, 0.035, 0.46, 0.035, LEGNO_COL, 0);
+      pushDyn(v.x + 0.20, v.y + 0.83 + sw * 0.13, v.z + 0.04, 0.17, 0.12, 0.10, [0.42, 0.44, 0.48], 0);
     }
     if (carry === 'lantern') pushDyn(v.x - 0.22, v.y + 0.62, v.z, 0.09, 0.14, 0.09, [1.0, 0.76, 0.34], 0, 2);
     if (carry === 'stone') pushDyn(v.x, v.y + 0.86, v.z, 0.24, 0.16, 0.2, PIETRA_VICENZA, yaw);
     else if (carry === 'beam') pushDyn(v.x, v.y + 0.84, v.z, 0.9, 0.08, 0.08, LEGNO_COL, yaw);
     else if (carry === 'sack') pushDyn(v.x, v.y + 0.86, v.z, 0.24, 0.2, 0.24, [0.86, 0.80, 0.62], yaw);
+  }
+
+  // Il banco della bottega in Piazza Grande: si vede sempre, con l’insegna;
+  // di mattina il mastro del giorno ci lavora sopra, con martello e scintille.
+  function drawBottega() {
+    const { x, y, z } = BOTTEGA_SPOT;
+    pushDyn(x, y + 0.38, z, 0.95, 0.10, 0.52, [0.52, 0.36, 0.20]);
+    pushDyn(x - 0.38, y + 0.19, z, 0.09, 0.36, 0.42, LEGNO_COL);
+    pushDyn(x + 0.38, y + 0.19, z, 0.09, 0.36, 0.42, LEGNO_COL);
+    pushDyn(x + 0.20, y + 0.52, z, 0.22, 0.16, 0.14, [0.32, 0.34, 0.38]);
+    pushDyn(x - 0.54, y + 0.95, z, 0.05, 1.9, 0.05, LEGNO_COL);
+    pushDyn(x - 0.32, y + 1.72, z, 0.48, 0.05, 0.05, LEGNO_COL);
+    pushDyn(x - 0.20, y + 1.55, z, 0.34, 0.24, 0.04, [0.62, 0.46, 0.26], 0.02);
+    const B = world.bottega;
+    if (!B || B.d !== dayCount) return;
+    const lavora = currentHour >= 8.2 && currentHour <= 11.8;
+    pushDyn(x, y + 0.48, z, 0.28, 0.10, 0.20, [0.70, 0.56, 0.34]);
+    if (lavora) {
+      label('bottega', `🔨 ${esc(B.nome)} · ${esc(B.ricetta)}`, x, y + 2.05, z, 'site');
+      // scintille del martello sull’incudine
+      if (B.attivo) {
+        for (let s = 0; s < 4; s++) {
+          const age = (simClock * 1.7 + s * 0.25) % 1;
+          const k = 1 - age * 0.6;
+          pushDyn(x + 0.20 + Math.sin(s * 2.3 + simClock * 5) * 0.16 * age, y + 0.60 + age * 0.40, z + Math.cos(s * 1.7) * 0.10 * age,
+            0.05, 0.05, 0.05, [1.0 * k, 0.72 * k, 0.28 * k], 0, 7);
+        }
+      }
+    }
   }
 
   // ======================================================================
@@ -5157,7 +5250,8 @@
         if (e.ev) Object.assign(world, {
           marigoProgram: e.ev.marigoProgram || null, marigoStart: e.ev.marigoStart || null, marigoEval: e.ev.marigoEval || null, votoRecente: e.ev.votoRecente || null,
           elezioni: e.ev.elezioni || [], carte: e.ev.carte || [], carteN: e.ev.carteN || 0, voci: e.ev.voci || [], traiett: e.ev.traiett || [],
-          oggetti: e.ev.oggetti || {}, scoperte: e.ev.scoperte || [], creazioni: e.ev.creazioni || [],
+          oggetti: e.ev.oggetti || {}, scoperte: (e.ev.scoperte || []).filter(id => SCOPERTE.some(s => s.id === id)),
+          creazioni: e.ev.creazioni || [], bottega: null,
         });
         if (e.ev && e.ev.manut && e.ev.manut.voci) {
           const dm = nuovoManut(), sm = e.ev.manut;
@@ -5389,6 +5483,7 @@
     clockLabel.textContent = `${d.getDate()} ${MESI[d.getMonth()]} ${d.getFullYear()} · ${seasonName} · ${hh}:${mm} · ${phaseName} · ${weatherName()}`;
 
     dynPtr = 0;
+    if (world.bottega) world.bottega.attivo = false;
     const isNight = (currentHour >= 19.2 || currentHour < 4.75);
     const gatesClosed = (currentHour >= 19.0 || currentHour < 4.75);
 
@@ -5477,6 +5572,9 @@
       pushDyn(ot.x - ot.dir * 0.20, 0.12, ot.z + 0.55, 0.16, 0.22, 0.16, [0.48, 0.32, 0.18]);
     }
 
+    // 3b. Il banco della bottega del borgo in Piazza Grande
+    drawBottega();
+
     // 4. Panni stesi al lavatoio
     if (currentHour >= 6.5 && currentHour <= 18.0 && smoothWeather.rain < 0.3) {
       const cols = [[0.84, 0.80, 0.74], [0.72, 0.32, 0.26], [0.30, 0.48, 0.66], [0.80, 0.76, 0.68], [0.58, 0.46, 0.32]];
@@ -5519,7 +5617,7 @@
         let skill = 0;
         for (const v of villagers) if (v.task === 'worker') skill += 1 + (v.learnedSet.has('masonry') ? 0.6 : 0) + (v.learnedSet.has('carpentry') ? 0.4 : 0);
         if (p.proposer.task === 'capo') skill += 0.5;
-        p.progress = Math.min(1, p.progress + scaledDt * skill / b.work * (world.marigoProgram === b.need ? 1.08 : 1));   // il sindaco spinge sul cantiere del proprio programma
+        p.progress = Math.min(1, p.progress + scaledDt * skill / b.work * (world.marigoProgram === b.need ? 1.08 : 1) * (hasScoperta('maglio_idraulico') ? 1.12 : 1));   // il sindaco spinge sul cantiere del proprio programma; il maglio idraulico lo fa andare più spedito
         p.hammerT += dt;
         if (p.hammerT > 0.42) { p.hammerT = 0; hammer(); }
       }
@@ -5643,6 +5741,16 @@
           if (toSite) carry = b.mat.includes('sabbia') || b.mat.includes('terra') ? 'sack' : (v.crewIdx % 3 === 2 ? 'beam' : 'stone');
         }
         drawPerson(v, yaw, stride, armPhase, toolType, simClock, carry);
+        continue;
+      }
+
+      // Alla bottega del borgo: il mastro del giorno lavora al banco in Piazza Grande
+      const BT = world.bottega;
+      if (BT && BT.chi === v.id && BT.d === dayCount && !isNight && currentHour >= 8.2 && currentHour <= 11.8 && smoothWeather.rain < 0.6) {
+        v.x = BOTTEGA_SPOT.x; v.y = BOTTEGA_SPOT.y; v.z = BOTTEGA_SPOT.crafterZ;
+        yaw = Math.atan2(-(BOTTEGA_SPOT.z - v.z), 0);   // rivolto al banco
+        BT.attivo = true;
+        drawPerson(v, yaw, 0, simClock * 10, 'hammer', simClock, null);
         continue;
       }
 
@@ -6679,6 +6787,7 @@
     distill:       { titolo: 'Carta della distillazione', obbligo: 'distillare le erbe in acqua pulita' },
     no_prejudice:  { titolo: 'Carta del buon vicinato', obbligo: 'giudicare tutti per ciò che sanno e fanno, non per il colore della pelle' },
     faith_limit:   { titolo: 'Carta del lavoro e della fede', obbligo: 'pregare sì, ma mettere anche le mani al lavoro' },
+    bottega:       { titolo: 'Carta della bottega', obbligo: 'tenere aperta la bottega del borgo e fabbricare ciò che serve alla comunità' },
   };
   const CARTE_ATTIVE_MAX = 6;
   const cartaTitolo = (ruleId) => CARTA_TEMPLATES[ruleId] || { titolo: `Carta: ${LESSONS[ruleId] || ruleId}`, obbligo: lc(LESSONS[ruleId] || ruleId) };
@@ -6756,7 +6865,7 @@
 
   // ----- Libro delle Carte: regole scritte, firmate, controllate e multate -----
   function proponiCarta(ruleId, proponente) {
-    if (!ruleId || !LESSONS[ruleId]) return null;
+    if (!ruleId || (!LESSONS[ruleId] && ruleId !== 'bottega')) return null;
     if (cartaAttiva(ruleId)) return null;
     if (!Array.isArray(world.carte)) world.carte = [];
     if (world.carte.length > 70) world.carte = world.carte.filter(c => c.stato === 'attiva').concat(world.carte.filter(c => c.stato !== 'attiva').slice(-40));
@@ -6768,15 +6877,16 @@
     }
     const tpl = cartaTitolo(ruleId);
     const N = (world.carteN || 0) + 1;
-    const bis = REGOLA_BISOGNO[ruleId];
+    const bis = REGOLA_BISOGNO[ruleId] || (ruleId === 'bottega' ? world.marigoProgram : null);
     const adults = villagers.filter(v => v.age >= 18 && v.kind !== 'child');
     const firme = [];
     for (const v of adults) {
       let p = 0.22 + (v.learnedSet.has(ruleId) ? 0.45 : 0) + relOf(v, proponente) * 0.25 + ((proponente.rep ?? 0.5) - 0.5) * 0.4;
       if (v === proponente) p = 1;
+      if (ruleId === 'bottega') p += 0.16 + (v.traits ? (v.traits.curio - 0.5) * 0.25 : 0);
       if (v.traits) p += (v.traits.prud - 0.5) * 0.25;
       if (differs(v, proponente)) p -= (v.prejudice || 0) * 0.3;
-      if (bis && (need[bis] || 0) >= 40) p += 0.12;
+      if (bis && NEEDS.some(n => n.id === bis) && (need[bis] || 0) >= 40) p += 0.12;
       if (v.faith > 0.7 && (ruleId === 'faith_limit' || ruleId === 'no_prejudice')) p -= 0.25;
       if (rng() < p) firme.push(v.id);
     }
@@ -6790,6 +6900,7 @@
       firmeRaccolte: firme.length, quorum, stato: approvata ? 'attiva' : 'bocciata',
       compliance: approvata ? 1 : 0, checks: 0, multe: 0, premi: 0, lastCheckDay: dayCount, chiusaDay: null, chiusaWhy: null,
     };
+    if (ruleId === 'bottega') rec._lastTot = totaleOggetti();
     world.carteN = N;
     world.carte.push(rec);
     if (approvata) {
@@ -6814,6 +6925,14 @@
     if (!Array.isArray(world.carte)) world.carte = [];
     // 1. proposte: chi conosce una regola la mette per iscritto
     const attive = world.carte.filter(c => c.stato === 'attiva');
+    // 0. il sindaco propone la Carta della bottega per tenere aperto il banco e fabbricare ciò che serve
+    if (attive.length < CARTE_ATTIVE_MAX && dayCount > 2 && rng() < 0.16) {
+      const M = people.get(world.marigoId);
+      const vecchia = world.carte.find(c => c.rule === 'bottega');
+      if (M && M.alive && world.marigoProgram && !cartaAttiva('bottega') && !(vecchia && vecchia.stato === 'bocciata' && dayCount - vecchia.day < 40)) {
+        proponiCarta('bottega', M);
+      }
+    }
     if (attive.length < CARTE_ATTIVE_MAX && dayCount > 2 && rng() < 0.24) {
       const cand = KNOW_IDS.filter(id => !cartaAttiva(id) && !world.carte.some(c => c.rule === id && c.stato === 'bocciata' && dayCount - c.day < 40) && villagers.some(v => v.age >= 18 && v.kind !== 'child' && v.learnedSet.has(id)));
       if (cand.length) {
@@ -6831,6 +6950,24 @@
       c.lastCheckDay = dayCount;
       const signers = c.signers.map(id => people.get(id)).filter(v => v && v.alive && !v.banished);
       if (!signers.length) { sciogliCarta(c, 'nessuno dei firmatari è più nel borgo'); continue; }
+      if (c.rule === 'bottega') {
+        // la carta della bottega si rispetta se tra un controllo e l'altro il banco ha fabbricato qualcosa
+        const tot = totaleOggetti();
+        const prod = tot > (c._lastTot ?? tot - 1);
+        c._lastTot = tot;
+        c.compliance = prod ? 1 : 0;
+        c.checks = (c.checks || 0) + 1;
+        if (prod) {
+          c.premi = (c.premi || 0) + 1;
+          const P = people.get(c.proposerId);
+          if (P && P.alive && rng() < 0.35) P.rep = clamp((P.rep ?? 0.5) + 0.015, 0, 1);
+          if (world.marigoProgram && NEEDS.some(n => n.id === world.marigoProgram) && rng() < 0.6) need[world.marigoProgram] = Math.max(0, need[world.marigoProgram] - 0.9);
+          if (rng() < 0.25) pushBrainLog(`📜 La «${c.titolo}» è rispettata: la bottega ha fabbricato nuovi oggetti per il borgo`, 'social');
+        } else if (c.checks >= 2) {
+          sciogliCarta(c, 'la bottega è rimasta ferma e la carta non serve a nulla');
+        }
+        continue;
+      }
       let ok = 0, viol = 0;
       for (const v of signers) {
         if (v.learnedSet.has(c.rule) && !(v.wrongs || []).some(w => w.id === c.rule)) { ok++; continue; }
@@ -6975,11 +7112,20 @@
       addVoice(b, a, a.learnedSet.has('quarantine') || b.learnedSet.has('quarantine') ? '«Hai ragione: chi è malato va tenuto nel lazzaretto, lontano dalle case.»' : '«Lo so, lo so… ma come si ferma, allora?»', 'peste');
       return;
     }
-    // 5b. Ronda, furti e manutenzione pagata dal comune
+    // 5b. Bottega, scoperte, ronda, furti e manutenzione pagata dal comune
     const MU = world.manut;
     if (MU && r < 0.94) {
       const eg = manutEff('guardia');
-      if (eg < 0.6) {
+      const BT = world.bottega;
+      const ultimaScop = (world.creazioni || []).slice().reverse().find(c => c.esito === 'scoperta');
+      if (BT && BT.d === dayCount && r < 0.50) {
+        addVoice(a, b, `«Al banco della bottega in piazza c’è ${BT.nome} che lavora: ${BT.art} ${BT.desc}.»`, 'creazione');
+        addVoice(b, a, '«L’ho visto anch’io: quando la bottega lavora, il borgo sta meglio. E quel che serve si fabbrica qui, senza aspettare i mercanti.»', 'creazione');
+      } else if (ultimaScop && dayCount - ultimaScop.d <= 8 && r < 0.68) {
+        const sd = SCOPERTE.find(q => q.id === ultimaScop.id);
+        addVoice(a, b, `«Hai saputo? ${ultimaScop.nome} in bottega ha provato e riprovato fino a scoprire ${sd ? lc(sd.nome) : 'qualcosa di nuovo'}: roba mai vista prima!»`, 'creazione');
+        addVoice(b, a, '«Chi prova con le mani trova più di chi parla e basta: il borgo ne ha già tratto vantaggio.»', 'creazione');
+      } else if (eg < 0.6) {
         addVoice(a, b, '«La guardia non viene pagata da giorni: chi ci difende di notte, se poi a casa non ha da mangiare?»', 'guardia');
         addVoice(b, a, '«Il sindaco e il comune paghino lo stipendio: con i ladri alla porta non si scherza.»', 'guardia');
       } else if (MU.furtiSventati > 0 && dayCount - (MU.ultimoSventato ?? -99) <= 12) {
@@ -7173,7 +7319,13 @@
     // Creazioni e scoperte
     const cr = document.getElementById('cm-creazioni'), csub = document.getElementById('cm-cre-sub');
     const cre = (world.creazioni || []).slice(-14).reverse();
-    csub.textContent = `${totaleOggetti()} oggetti fabbricati (${RICETTE.map(r => `${r.icon} ${world.oggetti[r.id] || 0}`).join(' · ')}) · ${(world.scoperte || []).length} scoperte inattese.`;
+    const BT = world.bottega;
+    const oggi = BT && BT.d === dayCount
+      ? ` Oggi al banco della bottega in Piazza Grande lavora ${BT.nome} (${BT.ricetta.toLowerCase()}).`
+      : ' Il banco della bottega è in Piazza Grande, sotto l’insegna di legno.';
+    const ultimaScop = (world.creazioni || []).slice().reverse().find(c => c.esito === 'scoperta');
+    const scTxt = ultimaScop ? ` L’ultima scoperta: ${lc((SCOPERTE.find(q => q.id === ultimaScop.id) || {}).nome || 'una novità')}, il giorno ${ultimaScop.d}.` : '';
+    csub.textContent = `${totaleOggetti()} oggetti fabbricati (${RICETTE.map(r => `${r.icon} ${world.oggetti[r.id] || 0}`).join(' · ')}) · ${(world.scoperte || []).length} scoperte inattese.${scTxt}${oggi}`;
     const crh = cre.length ? cre.map(c => `<div class="voce"><div class="vh">${c.icon || '🔨'} ${c.esito === 'scoperta' ? 'Scoperta inattesa' : 'Creazione'} · ${esc(c.nome)}<span>${dataCronaca(c.d).replace('Adì ', '')}</span></div>${esc(c.testo)}</div>`).join('')
       : '<p class="muted">La bottega del borgo è ancora silenziosa: quando ci saranno legna e ducati, i paesani cominceranno a fabbricare ciò che serve.</p>';
     if (cr._h !== crh) { cr.innerHTML = crh; cr._h = crh; }
@@ -7224,7 +7376,7 @@
 
   // Strumenti per osservare la simulazione dalla console del browser
   if (location.hash === '#osservatorio') openObs();
-  window.HYDROGEN = { ev: { brawl, banish, startComet, startCityPlague, startPlague, famine, flood, maizeArrives }, world, need, villagers, people, BUILDINGS, openObs, manut: { costo: manutCosto, eff: manutEff, media: manutMedia, voci: MANUT_VOCI, ricette: RICETTE, scoperte: SCOPERTE, rondaPos }, houses: HOUSES, places: PLACES, project: projectToScreen, cam, clickAt: (x, y) => { handleCanvasClick(x, y); return selectedPlace ? (selectedPlace.type + ':' + (selectedPlace.ref.id ?? selectedPlace.ref)) : selectedVillager ? 'persona:' + selectedVillager.name : selectedBuilding ? 'opera:' + selectedBuilding : 'nulla'; }, view: (x, z, zoom) => { cam.fly = null; cam.panX = x; cam.panZ = z; cam.zoom = zoom; updateCameraMatrices(); }, setSpeed: (s) => { timeSpeed = s; btnSpeed.textContent = `Velocità: ${s}×`; }, tick: (n = 1, dt = 0.1) => { for (let i = 0; i < n; i++) renderFrame(performance.now() * 0.001, dt); return simClock; } };
+  window.HYDROGEN = { ev: { brawl, banish, startComet, startCityPlague, startPlague, famine, flood, maizeArrives }, world, need, villagers, people, BUILDINGS, openObs, clock: () => ({ day: dayCount, hour: currentHour }), manut: { costo: manutCosto, eff: manutEff, media: manutMedia, voci: MANUT_VOCI, ricette: RICETTE, scoperte: SCOPERTE, rondaPos, bottegaDaily, bottegaSpot: BOTTEGA_SPOT, hasScoperta }, carte: { proponi: proponiCarta }, houses: HOUSES, places: PLACES, project: projectToScreen, cam, clickAt: (x, y) => { handleCanvasClick(x, y); return selectedPlace ? (selectedPlace.type + ':' + (selectedPlace.ref.id ?? selectedPlace.ref)) : selectedVillager ? 'persona:' + selectedVillager.name : selectedBuilding ? 'opera:' + selectedBuilding : 'nulla'; }, view: (x, z, zoom) => { cam.fly = null; cam.panX = x; cam.panZ = z; cam.zoom = zoom; updateCameraMatrices(); }, setSpeed: (s) => { timeSpeed = s; btnSpeed.textContent = `Velocità: ${s}×`; }, tick: (n = 1, dt = 0.1) => { for (let i = 0; i < n; i++) renderFrame(performance.now() * 0.001, dt); return simClock; } };
 
   let lastTime = performance.now();
   function loop(now) {

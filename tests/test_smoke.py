@@ -5,9 +5,9 @@ Apre index.html in Chromium headless (Playwright), fa girare la simulazione per
 oltre 60 giorni simulati e controlla le meccaniche del comune:
 elezioni del sindaco con bilancio, Libro delle Carte, Voci del borgo,
 indice di rinascita, scheda Osservatorio «Comune», manutenzione e ordine
-pubblico (ronda giorno/notte, furti sventati), bottega con creazioni e
-scoperte inattese, compatibilita' con un salvataggio v3 vecchio e ricarica
-del salvataggio nuovo.
+pubblico (ronda giorno/notte, furti sventati), bottega con creazioni,
+scoperte inattese a catena e mastro visibile al banco in piazza,
+compatibilita' con un salvataggio v3 vecchio e ricarica del salvataggio nuovo.
 
 Uso:
     python tests/test_smoke.py
@@ -154,7 +154,8 @@ def run():
               manutVoci: Object.keys(w.manut.voci),
               manutEffOk: Object.values(w.manut.voci).every(v => typeof v.eff === 'number' && v.eff >= 0 && v.eff <= 1),
               manutGiri: w.manut.ronda.giri,
-              scoperteOk: w.scoperte.every(s => ['ruota_dentata','acquedotto_legno','sapone','lume_vetro'].includes(s)),
+              scoperteOk: w.scoperte.every(s => HYDROGEN.manut.scoperte.some(q => q.id === s)),
+              ricetteOk: HYDROGEN.manut.ricette.length >= 10 && HYDROGEN.manut.scoperte.length >= 7,
               creazioniOk: w.creazioni.every(c => c.nome && c.testo && c.d && (c.esito === 'creato' || c.esito === 'scoperta')),
               evCatOk: ['manutenzione', 'guardia', 'creazione', 'invenzione'].every(k => (w.evCount[k] || 0) >= 1),
             };
@@ -173,6 +174,7 @@ def run():
         check(det["manutEffOk"], "efficienza di manutenzione fuori da 0..1")
         check(det["manutGiri"] >= 10, f"la guardia non ha girato abbastanza di ronda: {det['manutGiri']} giri")
         check(det["scoperteOk"] and det["creazioniOk"], "scoperte o creazioni malformate")
+        check(det["ricetteOk"], "ricette o scoperte del borgo troppo poche")
         check(det["evCatOk"], "nel Registro mancano categorie di manutenzione, guardia, creazioni o invenzioni")
         check(any("manutenzione" in t.lower() for t in det["chron"]), "cronaca senza manutenzione")
         check(any("ronda" in t or "ladri" in t for t in det["chron"]), "cronaca senza ronda o furti sventati")
@@ -203,7 +205,7 @@ def run():
         check(com["votoRows"] >= 2, "barre dei voti assenti nella scheda Comune")
         check(com["manutRows"] == 4, f"righe di manutenzione mancanti nella scheda Comune: {com['manutRows']}")
         check("ducati" in com["manutSub"] and "furti" in com["manutSub"], f"riepilogo manutenzione incompleto: {com['manutSub']}")
-        check(com["creazioni"] >= 1 and "scoperte" in com["creSub"], f"creazioni assenti nella scheda Comune: {com}")
+        check(com["creazioni"] >= 1 and "scoperte" in com["creSub"] and "bottega" in com["creSub"], f"creazioni assenti nella scheda Comune: {com}")
         check(len(com["resLine"]) > 0 and "🧭" in com["resLine"] and "🛠" in com["resLine"], "barra risorse senza indice o manutenzione")
         check(com["over"] == 0, f"scheda Comune con elementi che sbordano: {com['over']}")
         for tb in ["borgo", "persone", "sapere", "comune", "registro"]:
@@ -348,6 +350,119 @@ def run():
         check(delta["dAcqua"] > 1 and delta["dSalute"] > 1, f"i bisogni non peggiorano con la manutenzione trascurata: {delta}")
         check(not errs4, "errori console/pagina col comune povero: " + "; ".join(errs4[:5]))
         page4.close()
+
+        # ------------------------------------------------------------------
+        # 4. Bottega: ricette nuove, scoperte a catena, mastro al banco in piazza
+        # ------------------------------------------------------------------
+        ctx5 = browser.new_context(viewport={"width": 1280, "height": 720})
+        page5 = ctx5.new_page()
+        page5.add_init_script(STUB_GL)
+        errs5 = []
+        attach_errors(page5, errs5, "bottega: ")
+        page5.goto(URL_NEW)
+        wait_game(page5)
+        # porta il borgo al giorno 2 (bottegaDaily lavora dal giorno 2 in poi)
+        page5.evaluate("() => { HYDROGEN.setSpeed(20); for (let i = 0; i < 48; i++) HYDROGEN.tick(1, 0.1); }")
+        bot = page5.evaluate("""() => {
+            const w = HYDROGEN.world, M = HYDROGEN.manut;
+            const ids = M.ricette.map(r => r.id);
+            const ha = (id) => w.scoperte.includes(id);
+            // 1) senza mulino né cisterna le scoperte a catena non possono nascere
+            w.legna = 300; w.cassa = 300; w.built = {}; w.oggetti = {}; w.scoperte = []; w.creazioni = []; w.bottega = null;
+            for (let i = 0; i < 120; i++) { w.legna = 300; w.cassa = 300; M.bottegaDaily(); }
+            const senzaOpere = { maglio: ha('maglio_idraulico'), fontana: ha('fontana_pubblica'), n: w.scoperte.length };
+            // 2) con i requisiti (ruota dentata + mulino, acquedotto + cisterna) arrivano il maglio e la fontana
+            const riempi = () => {
+                w.built = { mulino: { day: 1 }, cisterna: { day: 1 } };
+                w.scoperte = ['ruota_dentata', 'acquedotto_legno', 'lume_vetro', 'sapone'];
+                w.oggetti = { carriola: 2, botte: 2, tegole: 2, secchio: 3, pala: 3, lanterna: 2, cesto: 4, aratro: 2, campanella: 2, vigna: 3 };
+                w.creazioni = [];
+                w.legna = 300; w.cassa = 300;
+            };
+            riempi();
+            for (let i = 0; i < 120 && !(ha('maglio_idraulico') && ha('fontana_pubblica') && ha('vetro_finestre')); i++) {
+                w.oggetti.cesto = 0;   // lascia sempre un lavoro in bottega
+                w.legna = 300; w.cassa = 300;
+                M.bottegaDaily();
+            }
+            const conOpere = { maglio: ha('maglio_idraulico'), fontana: ha('fontana_pubblica'), vetro: ha('vetro_finestre'),
+                catena: w.chron.some(c => c.t.includes('partendo da') && c.t.includes('scoprì per prova')) };
+            // 3) effetti: la fontana abbassa la spesa dell'acqua, i manufatti scontano la manutenzione
+            const vAcqua = M.voci.find(v => v.id === 'acqua');
+            w.scoperte = w.scoperte.filter(x => x !== 'fontana_pubblica');
+            const costoAcqNo = M.costo(vAcqua);
+            w.scoperte.push('fontana_pubblica');
+            const costoAcqSi = M.costo(vAcqua);
+            const oggPrima = w.oggetti;
+            w.oggetti = {}; w.scoperte = [];
+            const costoSenzaOgg = M.costo(vAcqua);
+            w.oggetti = { secchio: 3, botte: 4 }; w.scoperte = ['acquedotto_legno'];
+            const costoConOgg = M.costo(vAcqua);
+            w.oggetti = oggPrima; w.scoperte = ['ruota_dentata', 'acquedotto_legno', 'sapone', 'lume_vetro', 'maglio_idraulico', 'fontana_pubblica', 'vetro_finestre'];
+            // 4) il mastro del giorno lavora al banco della bottega in piazza
+            let B = null;
+            for (let i = 0; i < 40 && !B; i++) {
+                w.legna = 300; w.cassa = 300; w.oggetti.cesto = 0;
+                M.bottegaDaily();
+                if (w.bottega && w.bottega.d === HYDROGEN.clock().day) B = w.bottega;
+            }
+            let seen = null;
+            if (B) {
+                for (let i = 0; i < 12; i++) {
+                    HYDROGEN.tick(1, 0.1);
+                    const c = HYDROGEN.clock();
+                    if (c.day !== B.d) break;
+                    if (c.hour >= 8.4 && c.hour <= 8.9) {
+                        const v = HYDROGEN.villagers.find(x => x.id === B.chi);
+                        if (v) { seen = { hour: c.hour, attivo: !!B.attivo, vis: v.visible !== false,
+                            dx: Math.abs(v.x - B.x), dz: Math.abs(v.z - M.bottegaSpot.crafterZ) }; }
+                        break;
+                    }
+                }
+            }
+            const creTxt = w.creazioni.map(c => c.testo).join(' | ');
+            // 5) il programma del sindaco orienta la bottega (programma «cibo» -> aratro o attrezzi da vigna)
+            w.marigoProgram = 'cibo'; w.marigoYear = 1532; w.bottegaProg = null;
+            w.oggetti = {}; w.creazioni = []; w.chron = [];
+            let primoId = null;
+            for (let i = 0; i < 40 && !primoId; i++) {
+                w.legna = 300; w.cassa = 300;
+                M.bottegaDaily();
+                if (w.creazioni.length) primoId = w.creazioni[w.creazioni.length - 1].id;
+            }
+            const progChron = w.chron.some(c => c.t.includes('Pane per il borgo') && c.t.includes('programma'));
+            // 6) il sindaco propone la Carta della bottega nel Libro delle Carte
+            const M2 = HYDROGEN.villagers.find(v => v.age >= 25 && v.age <= 65 && v.kind !== 'priest' && v.kind !== 'guard');
+            w.carte = []; w.carteN = 0; w.marigoId = M2.id; w.marigoProgram = 'cibo'; w.marigoYear = 1532;
+            const cB = HYDROGEN.carte.proponi('bottega', M2);
+            const cartaB = cB ? { rule: cB.rule, titolo: cB.titolo, obbligo: cB.obbligo, stato: cB.stato, inLibro: w.carte.some(c => c.rule === 'bottega') } : null;
+            return { ids, senzaOpere, conOpere, costoAcqNo, costoAcqSi, costoSenzaOgg, costoConOgg,
+                B: B ? { id: B.id, chi: B.chi, d: B.d } : null, seen, creTxt, primoId, progChron, cartaB,
+                ricetteUsate: Object.keys(oggPrima).filter(k => (oggPrima[k] || 0) > 0) };
+        }""")
+        check(bot["conOpere"]["maglio"] and bot["conOpere"]["fontana"] and bot["conOpere"]["vetro"],
+              f"scoperte a catena non comparse con i requisiti: {bot['conOpere']}")
+        check(not bot["senzaOpere"]["maglio"] and not bot["senzaOpere"]["fontana"],
+              f"scoperte a catena comparse senza mulino/cisterna: {bot['senzaOpere']}")
+        check(bot["conOpere"]["catena"], "la cronaca non racconta le scoperte a catena («partendo da»)")
+        check(bot["costoAcqSi"] < bot["costoAcqNo"] * 0.9,
+              f"la fontana pubblica non sconta l'acqua: {bot['costoAcqSi']} vs {bot['costoAcqNo']}")
+        check(bot["costoConOgg"] < bot["costoSenzaOgg"] * 0.8,
+              f"i manufatti non scontano la manutenzione: {bot['costoConOgg']} vs {bot['costoSenzaOgg']}")
+        check(bot["B"] is not None and bot["seen"] is not None, f"il mastro non va al banco della bottega: {bot['B']} {bot['seen']}")
+        check(bot["seen"]["vis"] and bot["seen"]["attivo"] and bot["seen"]["dx"] < 0.01 and bot["seen"]["dz"] < 0.01,
+              f"il mastro non e' al banco o non lavora: {bot['seen']}")
+        check("al banco della bottega" in bot["creTxt"], "le creazioni non raccontano il banco della bottega")
+        check(len(bot["ids"]) >= 10 and any(x in bot["ricetteUsate"] for x in ["aratro", "vigna", "botte", "campanella", "tegole", "cesto"]),
+              f"ricette nuove non usate dalla bottega: {bot['ricetteUsate']}")
+        check(bot["primoId"] in ("aratro", "vigna") and bot["progChron"],
+              f"il programma del sindaco non orienta la bottega: {bot['primoId']} {bot['progChron']}")
+        cb = bot["cartaB"]
+        check(cb and cb["rule"] == "bottega" and cb["titolo"] == "Carta della bottega" and "bottega" in cb["obbligo"]
+              and cb["stato"] in ("attiva", "bocciata") and cb["inLibro"],
+              f"Carta della bottega non proposta dal sindaco: {cb}")
+        page5.close()
+        check(not errs5, "errori console/pagina nella bottega: " + "; ".join(errs5[:5]))
 
         browser.close()
     print(f"OK: test di fumo superati in {time.time() - t0:.1f}s")

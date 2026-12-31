@@ -215,13 +215,26 @@ Come nella Terraferma veneziana del Cinquecento:
 - **Furti dei forestieri.** Di notte (tra l'una e le quattro e mezza) dei ladri venuti da fuori possono tentare un furto al granaio,
   alla cassa o al magazzino. La ronda li sventa tanto più spesso quanto più è pagata e attrezzata (lanterne del fabbro, lume di vetro):
   se li sventa la cronaca lo annota e la guardia guadagna fama; se il furto riesce spariscono ducati o carri di legna e la paura cresce.
-- **La bottega del borgo.** I paesani (fabbro, falegname, muratore, bottaro…) fabbricano da soli ciò che serve, con legna del
-  bosco e qualche ducato: **secchio di doghe**, **pala e zappa**, **carriola da cantiere**, **lanterna da ronda**. Ogni oggetto
-  sconta la manutenzione della voce che aiuta e chi lo crea guadagna stima.
-- **Scoperte inattese.** Provando e riprovando in bottega nascono cose che nessuno aveva chiesto: la **ruota dentata** (il mulino
-  rende di più), l'**acquedotto di legno** (l'acqua costa meno), il **sapone di cenere e grasso** (meno febbri), il **lume di vetro**
-  per la ronda (la guardia vede lontano). Ognuna finisce in cronaca, nel Registro (categorie **Creazioni** e **Invenzione**) e
-  nella scheda Comune dell'Osservatorio.
+- **La bottega del borgo.** I paesani (fabbro, falegname, muratore, bottaro, cestaio…) fabbricano da soli ciò che serve, con legna
+  del bosco e qualche ducato, ognuno secondo il proprio mestiere: **secchio di doghe**, **pala e zappa**, **carriola da cantiere**,
+  **lanterna da ronda**, **cesto di vimini**, **botte di doghe**, **coppi e tegole**, **aratro col vomere**, **campanella della
+  porta**, **attrezzi da vigna**. Ogni oggetto sconta la manutenzione della voce che aiuta o porta un vantaggio concreto (l'aratro
+  abbassa il bisogno di cibo, gli attrezzi da vigna rendono di più in vendemmia, la campanella aiuta la ronda a sventare i furti,
+  i coppi proteggono i tetti). Chi lo crea guadagna stima.
+- **La bottega si vede in piazza.** In Piazza Grande c'è il **banco di legno con l'insegna e l'incudine**: ogni mattina (dalle 8:12
+  alle 11:48) il mastro scelto tra gli artigiani liberi del mestiere giusto lavora al banco con martello e scintille, e un cartello
+  dice chi è e cosa fabbrica. Anche le Voci del borgo ne parlano. Il **programma del sindaco** orienta la bottega: le ricette legate
+  al bisogno del programma (cibo → aratro e attrezzi da vigna, acqua → secchi e botti, riparo/case → tegole e carriole, sicurezza →
+  lanterna e campanella, salute → pala e cesto) hanno la precedenza, e la prima volta la cronaca lo racconta. Il sindaco può
+  anche proporre la **Carta della bottega** nel Libro delle Carte: si rispetta se tra un controllo e l'altro il banco fabbrica
+  qualcosa; se resta ferma per due controlli, la carta si scioglie.
+- **Scoperte inattese, anche a catena.** Provando e riprovando in bottega nascono cose che nessuno aveva chiesto: la **ruota dentata**
+  (il mulino rende di più), l'**acquedotto di legno** (l'acqua costa meno), il **sapone di cenere e grasso** (meno febbri), il **lume
+  di vetro** per la ronda (la guardia vede lontano). Con i requisiti giusti se ne aprono altre: il **maglio idraulico** (ruota dentata
+  + mulino: cantieri più spediti e più introiti), la **fontana pubblica** (acquedotto + cisterna: acqua meno cara e più abbondante),
+  il **vetro da finestra** (lume di vetro + sapone: meno freddo e meno febbri). Ognuna finisce in cronaca (con «partendo da…»), nel
+  Registro (categorie **Creazioni** e **Invenzione**) e nella scheda Comune dell'Osservatorio, che racconta anche cosa si è fabbricato,
+  l'ultima scoperta e chi lavora oggi al banco.
 - La barra delle risorse mostra anche l'efficienza media della manutenzione (🛠 %).
 
 ## Il borgo diventa città
@@ -258,6 +271,7 @@ per i computer meno potenti.
 `python tests/test_smoke.py` (Playwright + Chromium headless) fa girare la simulazione per oltre 60 giorni e controlla:
 nessun errore console/pagina, elezioni del sindaco con bilancio, Libro delle Carte, Voci del borgo, indice di rinascita,
 manutenzione pagata ogni giorno, ronda della guardia anche di notte, furti sventati, creazioni e scoperte inattese in bottega,
+ricette nuove, scoperte a catena con i loro requisiti, mastro visibile al banco in piazza e programma del sindaco che orienta la bottega,
 grafici e schede dell'Osservatorio, ricarica del salvataggio nuovo, compatibilità con un salvataggio v3 senza i campi nuovi
 e il caso del comune senza soldi (arretrati, allarme, bisogni che peggiorano).
 

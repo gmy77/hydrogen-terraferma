@@ -98,16 +98,23 @@ Ogni evento mette alla prova il sapere accumulato: chi è preparato passa, chi n
 - [x] **Guardia in ronda giorno e notte** per contrade, piazza e porte, con lanterna di notte (sostituisce la guardia ferma alla Porta Padova)
 - [x] **Furti dei forestieri di notte**: tentativi tra l'una e le quattro e mezza; la ronda li sventa tanto più spesso quanto è pagata e attrezzata,
       altrimenti spariscono ducati o legna e cresce la paura
-- [x] **Bottega del borgo**: i paesani fabbricano secchio di doghe, pala e zappa, carriola da cantiere, lanterna da ronda
-      (sconti sulla manutenzione e più efficienza)
+- [x] **Bottega del borgo**: i paesani fabbricano secondo il proprio mestiere dieci cose — secchio di doghe, pala e zappa, carriola
+      da cantiere, lanterna da ronda, cesto di vimini, botte di doghe, coppi e tegole, aratro col vomere, campanella della porta,
+      attrezzi da vigna — con sconti sulla manutenzione e vantaggi concreti (aratro: meno bisogno di cibo; vigna: più introiti in
+      autunno; campanella: più furti sventati; coppi: tetti più saldi)
 - [x] **Scoperte inattese**: ruota dentata (più introiti al mulino), acquedotto di legno (acqua meno cara), sapone (meno febbri),
       lume di vetro per la ronda (la guardia vede lontano)
-- [x] **Osservatorio → Comune**: sezione Ordine pubblico e manutenzioni (barre delle quattro voci, spesa, furti) e bottega con creazioni e scoperte
+- [x] **Osservatorio → Comune**: sezione Ordine pubblico e manutenzioni (barre delle quattro voci, spesa, furti) e bottega con creazioni,
+      scoperte, ultima scoperta e chi lavora oggi al banco in piazza
 - [x] Barra risorse con efficienza media della manutenzione (🛠 %); Registro con categorie Manutenzione, Guardia e furti, Creazioni, Invenzione
-- [ ] Altre ricette legate ai mestieri e alle opere: aratro, cesto, botte, tegole, campanella, attrezzi da vigna
-- [ ] I paesani vanno alla bottega/alla fucina e si vede il lavoro (oggi la creazione è raccontata in cronaca)
-- [ ] Scoperte inattese più a catena: una scoperta ne apre un'altra combinata con un sapere o un'opera
-- [ ] Il sindaco può proporre una carta o un'opera per la bottega nel programma
+- [x] Altre ricette legate ai mestieri e alle opere: aratro, cesto, botte, tegole, campanella, attrezzi da vigna (30/12/2026)
+- [x] I paesani vanno alla bottega e si vede il lavoro: banco di legno con insegna e incudine in Piazza Grande; ogni mattina il mastro
+      del giorno (artigiano libero del mestiere giusto) lavora al banco con martello e scintille, cartello sopra il banco e voci in piazza
+- [x] Scoperte inattese a catena: maglio idraulico (ruota dentata + mulino → cantieri più spediti e più introiti), fontana pubblica
+      (acquedotto di legno + cisterna → acqua meno cara e più abbondante), vetro da finestra (lume di vetro + sapone → meno freddo e febbri)
+- [x] Il programma del sindaco orienta la bottega: le ricette legate al bisogno del programma hanno la precedenza e la prima volta
+      la cronaca racconta la spinta del sindaco; il sindaco può proporre la **Carta della bottega** nel Libro delle Carte
+      (si rispetta se tra un controllo e l'altro il banco fabbrica qualcosa; se resta ferma due controlli, si scioglie)
 
 ## 8. Note tecniche
 
