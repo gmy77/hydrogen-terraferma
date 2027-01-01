@@ -1608,9 +1608,27 @@
   }
   function bpArgini(add) {
     const COL = [0.46, 0.42, 0.30];
-    for (let z = -18.2; z <= 24.4; z += 1.0) add(15.95, 0.17, z, 0.3, 0.34, 1.02, COL);
-    add(15.95, 0.17, 24.95, 0.3, 0.34, 0.4, COL);
-    for (let x = 15.6; x >= -13.0; x -= 1.0) add(x, 0.17, 25.5, 1.02, 0.34, 0.3, COL);
+    // Argine di terra battuta lungo il lato esterno della roggia (est e sud).
+    // I tratti sono divisi in blocchi che coprono esattamente l'intervallo, senza buchi,
+    // e si fermano ai due lati della strada da Porta Padova al mare (x -1.7 .. -0.5):
+    // la strada passa nel varco, l'argine riprende dall'altra parte.
+    const copri = (a, b) => {
+      const n = Math.max(1, Math.ceil((b - a) / 1.0 - 1e-9));
+      const step = (b - a) / n, len = step + 0.02;   // lieve sovrapposizione tra i blocchi
+      const out = [];
+      for (let i = 0; i < n; i++) out.push({ c: a + (i + 0.5) * step, len });
+      return out;
+    };
+    // lato est: dal torrente fino allo spigolo sud (dove si innesta il tratto orizzontale)
+    for (const s of copri(-18.7, 25.35)) add(15.95, 0.17, s.c, 0.3, 0.34, s.len, COL);
+    // lato sud: due tronconi, a ovest e a est della strada
+    for (const [a, b] of [[-13.1, -1.75], [-0.45, 16.1]])
+      for (const s of copri(a, b)) add(s.c, 0.17, 25.5, s.len, 0.34, 0.3, COL);
+  }
+  function arginiBoxes() {
+    const out = [];
+    bpArgini((px, py, pz, sx, sy, sz) => out.push({ x: px, y: py, z: pz, w: sx, h: sy, d: sz }));
+    return out;
   }
   // Seconda cerchia di mura: il Borgo di Ponente, con 12 lotti per le case
   const PONENTE_LOTS = [];
@@ -8059,7 +8077,7 @@ const festaInCorso = () => festaActive || !!(world && world.festaProvvidenza && 
 
   // Strumenti per osservare la simulazione dalla console del browser
   if (location.hash === '#osservatorio') openObs();
-  window.HYDROGEN = { ev: { brawl, banish, startComet, startCityPlague, startPlague, famine, flood, maizeArrives }, world, need, villagers, people, BUILDINGS, openObs, clock: () => ({ day: dayCount, hour: currentHour, weather: currentWeatherIdx }), desideri: { aggiorna: aggiornaDesideri, provvidenza, sforzo: desSforzo, bisogno: desBisogno, daily: faithDaily, label: desLabel, soglie: { quorum: DES_QUORUM, fedeli: DES_MIN_FEDELI, fervore: DES_FERVORE } }, bibbia: { voci: BIBBIA_VOCI, libri: BIBBIA_LIBRI, leggi: bibbiaVoce, open: openBibbia, close: closeBibbia, today: () => world.lettura, primaFrase }, manut: { costo: manutCosto, eff: manutEff, media: manutMedia, voci: MANUT_VOCI, ricette: RICETTE, scoperte: SCOPERTE, rondaPos, bottegaDaily, bottegaSpot: BOTTEGA_SPOT, hasScoperta }, carte: { proponi: proponiCarta }, houses: HOUSES, places: PLACES, project: projectToScreen, cam, clickAt: (x, y) => { handleCanvasClick(x, y); return selectedPlace ? (selectedPlace.type + ':' + (selectedPlace.ref.id ?? selectedPlace.ref)) : selectedVillager ? 'persona:' + selectedVillager.name : selectedBuilding ? 'opera:' + selectedBuilding : 'nulla'; }, view: (x, z, zoom) => { cam.fly = null; cam.panX = x; cam.panZ = z; cam.zoom = zoom; updateCameraMatrices(); }, setSpeed: (s) => { timeSpeed = s; btnSpeed.textContent = `Velocità: ${s}×`; }, tick: (n = 1, dt = 0.1) => { for (let i = 0; i < n; i++) renderFrame(performance.now() * 0.001, dt); return simClock; } };
+  window.HYDROGEN = { ev: { brawl, banish, startComet, startCityPlague, startPlague, famine, flood, maizeArrives }, world, need, villagers, people, BUILDINGS, openObs, clock: () => ({ day: dayCount, hour: currentHour, weather: currentWeatherIdx }), desideri: { aggiorna: aggiornaDesideri, provvidenza, sforzo: desSforzo, bisogno: desBisogno, daily: faithDaily, label: desLabel, soglie: { quorum: DES_QUORUM, fedeli: DES_MIN_FEDELI, fervore: DES_FERVORE } }, bibbia: { voci: BIBBIA_VOCI, libri: BIBBIA_LIBRI, leggi: bibbiaVoce, open: openBibbia, close: closeBibbia, today: () => world.lettura, primaFrase }, manut: { costo: manutCosto, eff: manutEff, media: manutMedia, voci: MANUT_VOCI, ricette: RICETTE, scoperte: SCOPERTE, rondaPos, bottegaDaily, bottegaSpot: BOTTEGA_SPOT, hasScoperta }, argini: { boxes: arginiBoxes }, carte: { proponi: proponiCarta }, houses: HOUSES, places: PLACES, project: projectToScreen, cam, clickAt: (x, y) => { handleCanvasClick(x, y); return selectedPlace ? (selectedPlace.type + ':' + (selectedPlace.ref.id ?? selectedPlace.ref)) : selectedVillager ? 'persona:' + selectedVillager.name : selectedBuilding ? 'opera:' + selectedBuilding : 'nulla'; }, view: (x, z, zoom) => { cam.fly = null; cam.panX = x; cam.panZ = z; cam.zoom = zoom; updateCameraMatrices(); }, setSpeed: (s) => { timeSpeed = s; btnSpeed.textContent = `Velocità: ${s}×`; }, tick: (n = 1, dt = 0.1) => { for (let i = 0; i < n; i++) renderFrame(performance.now() * 0.001, dt); return simClock; } };
 
   let lastTime = performance.now();
   function loop(now) {

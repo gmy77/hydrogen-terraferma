@@ -20,6 +20,7 @@ Ogni evento mette alla prova il sapere accumulato: chi è preparato passa, chi n
 - [x] **Carestia** (e quella del 1590): il granaio fa la differenza (28/11/2026)
 - [x] **Arrivo del «sorgo turco» (mais)**: prova, possibile fallimento, poi campo di mais (28/11/2026)
 - [x] **Piene del torrente** e argini come nuova opera (28/11/2026)
+- [x] **Argine della roggia** rifinito (01/01/2027): blocchi continui senza buchi, angolo sud-est chiuso, varco per la strada da Porta Padova al mare (l'argine si ferma ai lati della carreggiata e riprende oltre)
 - [ ] **Tasse e decime della Serenissima**: il borgo deve produrre abbastanza o indebitarsi
 - [ ] **Grandine sulle vigne**, incendi di fienili, lupi in inverno
 - [ ] **Passaggio di soldati** (guerre del primo Cinquecento): saccheggi, mura da rinforzare

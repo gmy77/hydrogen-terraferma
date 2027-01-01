@@ -8,6 +8,7 @@ indice di rinascita, scheda Osservatorio «Comune», manutenzione e ordine
 pubblico (ronda giorno/notte, furti sventati), bottega con creazioni,
 scoperte inattese a catena e mastro visibile al banco in piazza,
 desideri del borgo (preghiere in percentuale, grazia concessa e pagina dedicata),
+argine della roggia (continuo, angolo chiuso, varco per la strada),
 compatibilita' con un salvataggio v3 vecchio e ricarica del salvataggio nuovo.
 
 Uso:
@@ -802,6 +803,52 @@ def run():
               f"provviste o lettura perse ricaricando il salvataggio: {st7}")
         page7.close()
         check(not errs7, "errori console/pagina ricaricando le provviste: " + "; ".join(errs7[:5]))
+
+        # ------------------------------------------------------------------
+        # 6. Argine della roggia: continuo, angolo chiuso, varco per la strada
+        # ------------------------------------------------------------------
+        page8 = ctx.new_page()
+        page8.add_init_script(STUB_GL)
+        errs8 = []
+        attach_errors(page8, errs8, "argini: ")
+        page8.goto(URL_NEW)
+        wait_game(page8)
+        boxes = page8.evaluate("() => HYDROGEN.argini.boxes()")
+        page8.close()
+        check(not errs8, "errori console/pagina con l'argine della roggia: " + "; ".join(errs8[:5]))
+        check(len(boxes) >= 50, f"argine della roggia assente o troppo corto: {len(boxes)} blocchi")
+
+        def _unisci(intervals):
+            out = []
+            for a, b in sorted(intervals):
+                if out and a <= out[-1][1] + 1e-6:
+                    out[-1][1] = max(out[-1][1], b)
+                else:
+                    out.append([a, b])
+            return out
+
+        strada_min, strada_max = -1.7, -0.5   # strada da Porta Padova al mare (addBox x -1.1, larghezza 1.2)
+        for b in boxes:
+            x0, x1 = b["x"] - b["w"] / 2, b["x"] + b["w"] / 2
+            check(not (x0 < strada_max - 1e-6 and x1 > strada_min + 1e-6),
+                  f"l'argine attraversa la strada: blocco x {x0:.2f}..{x1:.2f} a z={b['z']}")
+        oriz = [b for b in boxes if abs(b["z"] - 25.5) < 0.01]
+        vert = [b for b in boxes if abs(b["x"] - 15.95) < 0.01]
+        check(len(oriz) > 0 and len(vert) > 0, "mancano i tratti dell'argine a sud o a est")
+        sud = _unisci((b["x"] - b["w"] / 2, b["x"] + b["w"] / 2) for b in oriz)
+        est = _unisci((b["z"] - b["d"] / 2, b["z"] + b["d"] / 2) for b in vert)
+        check(len(sud) == 2, f"l'argine a sud deve fermarsi ai due lati della strada: {sud}")
+        check(sud[0][0] <= -13.08 and -1.76 <= sud[0][1] <= strada_min,
+              f"troncone ovest dell'argine sbagliato: {sud[0]}")
+        check(strada_max <= sud[1][0] <= -0.44 and sud[1][1] >= 16.08,
+              f"troncone est dell'argine sbagliato: {sud[1]}")
+        check(len(est) == 1 and est[0][0] <= -18.68 and est[0][1] >= 25.34,
+              f"l'argine a est ha buchi o non arriva all'angolo: {est}")
+        z_oriz = _unisci((b["z"] - b["d"] / 2, b["z"] + b["d"] / 2) for b in oriz)
+        check(len(z_oriz) == 1 and z_oriz[0][0] <= 25.36 and z_oriz[0][1] >= 25.64,
+              f"angolo sud-est non chiuso (spessore tratto sud): {z_oriz}")
+        check(est[0][1] >= 25.34 and sud[1][1] >= 16.08,
+              f"angolo sud-est non chiuso: est fino a z={est[0][1]:.2f}, sud fino a x={sud[1][1]:.2f}")
 
         browser.close()
     print(f"OK: test di fumo superati in {time.time() - t0:.1f}s")

@@ -175,7 +175,9 @@ Dalla scheda di un paesano nel borgo, il pulsante **📊 Scheda completa** apre 
 - **Dopo la peste**, come accadde davvero, arriva gente dalla campagna a riempire case e mestieri e ci si sposa di più: il borgo si riprende in pochi anni.
   Nel 1577 arriva la notizia del voto del Doge per la chiesa del **Redentore** di Palladio.
 - **Carestia** (anche quella grande del **1590**): chi ha il granaio resiste. **Piene del torrente**: campi allagati e legna perduta,
-  finché non si alzano gli **argini**. **Il mais** («sorgo turco») arriva dalla città verso metà secolo: il primo raccolto può fallire,
+  finché non si alzano gli **argini**. Gli argini di terra battuta corrono lungo il lato esterno della roggia, con l'angolo sud-est chiuso
+  e il varco lasciato aperto dove passa la strada da Porta Padova al mare (si fermano ai due lati della strada e riprendono dall'altra parte).
+  **Il mais** («sorgo turco») arriva dalla città verso metà secolo: il primo raccolto può fallire,
   poi rende più del frumento e accanto alla strada del mare cresce un campo che cambia colore con le stagioni.
 
 ## Nomi del posto
@@ -308,6 +310,7 @@ ricette nuove, scoperte a catena con i loro requisiti, mastro visibile al banco 
 desideri del borgo (distribuzione delle preghiere in percentuale, soglie di quorum, otto desideri con giustizia, festa e lavoro,
 provvista automatica solo con la parte del borgo, effetti e controindicazioni di tutte e otto, cooldown, statistiche naturali tenute separate),
 Bibbia in volgare in gioco (passi, lettura del giorno, scheda della chiesa, apertura dal pulsante e dalla pagina Desideri),
+argine della roggia (blocchi continui senza buchi, angolo sud-est chiuso, varco aperto sulla strada da Porta Padova al mare),
 grafici e schede dell'Osservatorio (compresa la pagina Desideri), ricarica del salvataggio nuovo,
 compatibilità con un salvataggio v3 senza i campi nuovi e il caso del comune senza soldi (arretrati, allarme, bisogni che peggiorano).
 
